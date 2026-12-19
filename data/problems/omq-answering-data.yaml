@@ -1,0 +1,32 @@
+# Seed data to demonstrate the site. These are well-known results, but the
+# entries and citations should be checked (and theorem numbers added) before
+# publishing.
+id: omq-answering-data
+name: OMQ answering (data complexity)
+description: >
+  For a fixed <i>L</i>-ontology <i>O</i> and a fixed <i>Q</i>-query <i>q</i>: given an
+  ABox <i>A</i> and a tuple <i>a</i> of individuals, is <i>a</i> a certain answer to
+  <i>q</i> over <i>A</i> under <i>O</i>? Complexity is measured in the size of the ABox.
+  An upper bound holds for all <i>O</i> and <i>q</i>; a lower bound for some.
+tags: [Query answering]
+parameters:
+  - { name: L, kind: logic, direction: monotone }
+  - { name: Q, kind: query_language, direction: monotone, values: [AQ, ELIQ, CQ, UCQ] }
+results:
+  - params: { L: none, Q: UCQ }
+    claim: in AC0
+  - params: { L: EL, Q: AQ }
+    claim: P-hard
+    source: { ref: calvanese2006 }
+  - params: { L: Horn-ALCI, Q: CQ }
+    claim: in P
+    source: { ref: eiter2008 }
+    note: Shown for Horn-SHIQ.
+  - params: { L: ALC, Q: AQ }
+    claim: coNP-hard
+    source: { ref: schaerf1993 }
+    note: Hardness already holds for ALE.
+  - params: { L: ALCI, Q: UCQ }
+    claim: in coNP
+    source: { ref: ortiz2008 }
+    note: Shown for positive existential queries over SHIQ.

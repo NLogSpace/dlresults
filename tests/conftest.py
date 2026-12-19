@@ -35,7 +35,8 @@ def make_data(tmp_path):
     """Create a data directory; `problems` maps problem ids to YAML strings."""
     counter = iter(range(1000))
 
-    def make(problems: dict[str, str], classes=CLASSES, logics=LOGICS, qls=QLS, bib=BIB) -> Path:
+    def make(problems: dict[str, str], classes=CLASSES, logics=LOGICS, qls=QLS, bib=BIB,
+             rules: str | None = None) -> Path:
         d = tmp_path / f"data{next(counter)}"
         (d / "orders").mkdir(parents=True)
         (d / "problems").mkdir()
@@ -43,16 +44,18 @@ def make_data(tmp_path):
         (d / "orders" / "logic.yaml").write_text(textwrap.dedent(logics))
         (d / "orders" / "query_language.yaml").write_text(textwrap.dedent(qls))
         (d / "references.bib").write_text(bib)
+        if rules is not None:
+            (d / "rules.yaml").write_text(textwrap.dedent(rules))
         for pid, text in problems.items():
             (d / "problems" / f"{pid}.yaml").write_text(textwrap.dedent(text))
         return d
     return make
 
 
-def omq(results: str, ldir="monotone", qdir="monotone") -> str:
+def omq(results: str, ldir="monotone", qdir="monotone", pid="omq") -> str:
     return f"""
-id: omq
-name: OMQ answering
+id: {pid}
+name: OMQ answering {pid}
 parameters:
   - {{ name: L, kind: logic, direction: {ldir} }}
   - {{ name: Q, kind: query_language, direction: {qdir} }}

@@ -5,7 +5,8 @@
 A curated, citable collection of computational complexity results for reasoning
 problems in description logics (DLs). Results are entered once, with a source.
 The tool **infers** more results from inclusions between parameter values
-(logics, query languages, …) and between complexity classes. The output is a
+(logics, query languages, …), from **reduction rules** between problems, and
+from inclusions between complexity classes. The output is a
 **static website**: choose a problem, see a table of the best known bounds for
 every parameter combination, with sources and an explanation of how each entry
 was derived.
@@ -24,9 +25,9 @@ data/
     complexity_class.yaml     # the complexity classes (required, special)
     logic.yaml                # one file per parameter kind
     query_language.yaml
-    complexity_measure.yaml
   problems/
     <problem-id>.yaml         # problem definition + its original results
+  rules.yaml                  # reduction rules between problems (§2.5)
   references.bib
   site.yaml                   # optional: title, tagline, intro, repository URL
 ```
@@ -63,7 +64,7 @@ elements, cycles in the closure.
 `complexity_class.yaml` is an order as above, plus:
 
 ```yaml
-separations:            # known strict inclusions A ⊊ B, used in §4.4
+separations:            # known strict inclusions A ⊊ B, used in §4.5
   - [P, ExpTime]
   - [PSpace, ExpSpace]
 ```
@@ -132,14 +133,44 @@ on the website.
 
 Results in the data files are **original** results. All others are **derived**.
 
+### 2.5 Reduction rules between problems
+
+Different ways of measuring complexity are **different problems**: e.g.
+`omq-answering-data` (data complexity) and `omq-answering-combined` (combined
+complexity). Which inputs are fixed is part of the problem definition, so this
+scales to problems with more inputs and more ways of fixing them.
+
+A **reduction rule** states that one problem reduces to another, with a map
+between their parameter tuples:
+
+```yaml
+# data/rules.yaml
+- name: Data complexity is at most combined complexity
+  easier: omq-answering-data
+  harder: omq-answering-combined
+  params: { L: L, Q: Q }       # optional; for each parameter of `harder`:
+                               #   the name of a parameter of `easier`, or
+                               #   { value: <element> } for a constant
+  description: "Fixing the ontology and the query is a special case."
+  source: { ref: ... }         # optional, like for results
+```
+
+Meaning: for every tuple `t` of `easier`, `easier` at `t` reduces to `harder`
+at `map(t)`. If `params` is omitted, every parameter of `harder` is mapped to the
+parameter of `easier` with the same name. Each mapped pair must have the same
+kind; every parameter of `harder` must be mapped. Parameters of `easier` that
+aren't used are allowed. Two rules in opposite directions express equivalence.
+
+Validation (errors): unknown problems or parameters, kind mismatches, unmapped
+parameters, unknown constants, a rule from a problem to itself.
+
 ## 3. Meaning of the parameter directions
 
 For a problem P and a parameter of kind K, with `a ⊑ b` in K and all other
 parameters fixed:
 
 - `monotone`: P with `a` reduces to P with `b` ("larger is at least as hard").
-  Examples: the ontology language and the query language in OMQ answering;
-  data complexity ⊑ combined complexity.
+  Examples: the ontology language and the query language in OMQ answering.
 - `antitone`: P with `b` reduces to P with `a`.
 - `none`: no transfer; results stay on the exact value.
 
@@ -160,14 +191,28 @@ Then:
 `⊑` is reflexive, so (ALC, UCQ) in coNP yields (EL, UCQ), (ALC, CQ) and
 (EL, CQ) in coNP.
 
-### 4.2 Transfer along complexity classes
+### 4.2 Transfer along reduction rules
+
+For a rule "easier at `t` reduces to harder at `map(t)`":
+- an upper bound of `harder` at `map(t)` is an upper bound of `easier` at `t`;
+- a lower bound of `easier` at `t` is a lower bound of `harder` at `map(t)`.
+
+Rule transfer and parameter transfer (§4.1) are combined to a fixpoint over all
+problems, so results can travel along several rules and parameter steps. The
+computation materialises, for each problem and tuple (over all elements of the
+parameter orders, not only the displayed ones), the set of bounds that hold and,
+for each bound, one derivation per original result that yields it (the first
+one found, breadth-first, so short derivations are preferred). It terminates
+because the sets only grow and are finite.
+
+### 4.3 Transfer along complexity classes
 
 - `in C` and `C ⊑ D` ⇒ `in D`.
 - `C-hard` and `D ⊑ C` ⇒ `D-hard` (we assume the standard reductions).
 
 These are used to pick the *best* bounds and are not stored.
 
-### 4.3 Best known result per tuple
+### 4.4 Best known result per tuple
 
 For each tuple collect all upper and lower bounds that transfer to it.
 
@@ -185,12 +230,15 @@ For each tuple collect all upper and lower bounds that transfer to it.
   ("in D"). Incomparable classes (e.g. NP-hard, coNP-hard) all appear.
 
 **Provenance.** For each best bound we keep every original result giving
-exactly that bound and transferring to the tuple. Since the bound is optimal,
-these are exactly the results that justify it. Results at the tuple itself come
-first, sourced before unsourced. The website shows the derivation:
-"follows from (L = ALC, Q = UCQ): in coNP [Lutz 2008, Thm. 3], since EL ⊑ ALC".
+exactly that bound at the tuple, each with its derivation: the original result,
+then a sequence of parameter steps (within a problem) and rule applications
+(between problems). Results at the tuple itself come first, then shorter
+derivations, sourced before unsourced. The website shows the derivation, e.g.
+"from OMQ answering (combined) r3 (L = ALC, Q = AQ): ExpTime-complete [Schild
+1991] → (L = EL, Q = AQ) since EL ⊑ ALC → OMQ answering (data) by rule 'Data
+complexity is at most combined complexity'".
 
-### 4.4 Consistency checking
+### 4.5 Consistency checking
 
 For every tuple, every best lower bound L and every best upper bound U:
 
@@ -200,21 +248,21 @@ For every tuple, every best lower bound L and every best upper bound U:
   (error): it would mean L ⊆ U ⊆ A ⊊ B ⊆ L.
 - otherwise → **collapse warning**: the data implies L ⊆ U, which is not known.
 
-Issues are grouped by the pair of original results that cause them, so one bad
-entry is reported once. The website shows them on the affected cells and in a
+Issues are grouped by the pair of original results that cause them (possibly
+from different problems), so one bad entry is reported once per problem. The website shows them on the affected cells and in a
 "Data issues" section on the problem page.
 
-### 4.5 Curation checks
+### 4.6 Curation checks
 
-- **Redundant** (info): an original bound that is implied by another original
-  result, i.e. there's a bound of the same kind at `s'` that transfers to `s`
-  and has a class at least as good.
+- **Redundant** (info): an original bound that is implied by other original
+  results, i.e. a bound of the same kind with a class at least as good holds at
+  its tuple through a derivation from a different result (also via rules).
 - **Unsourced** (warning): an original result without a source.
 
-### 4.6 Errors, warnings, exit codes
+### 4.7 Errors, warnings, exit codes
 
 - Validation errors (unknown names, bad claims, cycles, unknown reference keys,
-  missing or extra parameters, …) abort `build` and `check` with a message
+  missing or extra parameters, invalid rules, …) abort `build` and `check` with a message
   naming the file and result.
 - `check` exits non-zero on contradictions; with `--strict` also on warnings.
 - `build` reports contradictions and warnings but still builds; contradictions
@@ -237,14 +285,17 @@ or `file://`). No external fonts, scripts or trackers.
   - the results table (§5.2) with its controls;
   - a legend for the colour scale and markers;
   - "Data issues" (if any);
-  - all original results with their sources.
+  - all original results with their sources;
+  - "Related problems": the reduction rules in which the problem occurs, with
+    links to the other problems.
 - **Order glossaries** (`orders/<id>.html`), one per order (in the navigation: parameter
   kinds by number of problems using them, then the complexity classes): a Hasse diagram
   (generated inline SVG) and a list of elements with labels, descriptions,
   aliases and sources.
 - **References** (`references.html`): bibliography; each entry links to the
   results citing it.
-- **About** (`about.html`): how inference works and how to contribute.
+- **About** (`about.html`): how inference works, all reduction rules, and how to
+  contribute.
 
 ### 5.2 Results table
 
@@ -291,8 +342,8 @@ broken by declaration order).
 - `uv run dlresults check [--data data] [--strict]`
 - Preview: `python -m http.server -d site`.
 - Tests: order closure and cycle detection, linear extension, claim parsing,
-  transfer (incl. reflexive components and antitone), best result and
-  provenance, contradiction and collapse detection, redundancy, BibTeX parsing,
+  transfer (incl. reflexive components and antitone), rule transfer (both
+  directions, chains of rules, constants), best result and provenance, contradiction and collapse detection, redundancy, BibTeX parsing,
   and a smoke test that builds the real data.
 - CI (`.github/workflows/site.yml`): tests and `check` on every push and pull
   request; deploys `site/` to GitHub Pages from `main`.
@@ -303,7 +354,7 @@ broken by declaration order).
 data/                 # see §2
 src/dlresults/
   orders.py           # Order, ComplexityOrder, closure, Hasse diagram, sorting
-  model.py            # Problem, Parameter, Result, Bound, Source
+  model.py            # Problem, Parameter, Result, Bound, Source, Rule
   claims.py           # claim parsing and display
   load.py             # YAML/BibTeX loading + validation
   bibtex.py           # minimal BibTeX parser + formatting
@@ -319,8 +370,8 @@ site/                 # generated, git-ignored
 ## 8. Decisions on former open questions
 
 1. Reduction types are not modelled; hardness transfers down the class order.
-2. Antitone parameters are supported. Data vs. combined complexity is a
-   parameter kind `complexity_measure` with `data ⊑ combined` (monotone),
-   shown via a selector when it is a third parameter.
+2. Antitone parameters are supported. Data vs. combined complexity (and other
+   ways of fixing inputs) are separate problems, connected by reduction rules
+   (§2.5). Problems with more than two parameters remain supported (selectors).
 3. Conditions on results ("unary encoding", …) go in the free-text `note`.
 4. Hosting: GitHub Pages; the name/domain is still to be decided.

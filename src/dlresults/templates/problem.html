@@ -107,6 +107,26 @@
   </div>
 </section>
 
+{% if related %}
+<section class="related">
+  <h2>Related problems</h2>
+  <ul class="rules">
+    {% for how, rule in related %}
+    <li>
+      {% if how == "reduces to" %}
+      This problem reduces to {{ r.problem_link(rule.harder, root) -}}
+      {% else %}
+      {{ r.problem_link(rule.easier, root) }} reduces to this problem
+      {%- endif %}
+      {%- set m = r.mapping_html(rule) %}{% if m %} <span class="muted">({{ m }})</span>{% endif %}:
+      <a href="../about.html#{{ rule.id }}">{{ rule.name }}</a>.
+      {% if how == "reduces to" %}Upper bounds come from there; lower bounds go there.{% else %}Lower bounds come from there; upper bounds go there.{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
 {% if issues %}
 <section class="issues">
   <h2>Data issues</h2>
@@ -115,7 +135,7 @@
     <li class="issue sev-{{ i.severity }}">
       <span class="badge">{{ "contradiction" if i.kind == "contradiction" else "collapse?" }}</span>
       {{ i.message }} — from
-      {% for res in i.results %}<a href="#{{ res.id }}">{{ res.id }}</a>{{ ", " if not loop.last }}{% endfor %};
+      {% for res in i.results %}{{ r.result_link(res, problem, root) }}{{ ", " if not loop.last }}{% endfor %};
       affects {{ i.tuples | length }} entr{{ "y" if i.tuples | length == 1 else "ies" }}.
     </li>
     {% endfor %}
@@ -171,15 +191,7 @@
     <ul class="d-supports">
       {% for s in b.supports %}
       <li>
-        {% if s.exact %}
-          <span class="tag tag-orig">original</span>
-          <a href="#{{ s.result.id }}" data-close>{{ s.result.id }}</a>: {{ s.result.claim }}
-        {% else %}
-          <span class="tag">derived</span>
-          from <a href="#{{ s.result.id }}" data-close>{{ s.result.id }}</a>
-          {{ fmt_tuple(s.result.params) }}: {{ s.result.claim }},
-          since {% for st in s.steps %}{{ r.step_html(st) }}{{ ", " if not loop.last }}{% endfor %}
-        {% endif %}
+        {{ r.derivation_html(s, problem, root) }}
         <div class="d-source">{{ r.source_html(s.result.source, root) }}</div>
         {% if s.result.note %}<div class="note">{{ s.result.note }}</div>{% endif %}
       </li>

@@ -11,9 +11,9 @@ from pathlib import Path
 import jinja2
 from markupsafe import Markup
 
-from .inference import Analysis, Cell, fmt_tuple
+from .inference import Analysis, Cell, Support, fmt_tuple
 from .load import CLASS_ORDER, Database
-from .model import UNDECIDABLE, Problem, Result, Source
+from .model import UNDECIDABLE, Problem, Result, Rule, Source
 from .orders import DECIDABLE, TRIVIAL, Order
 
 DEFAULT_SITE = {
@@ -56,11 +56,67 @@ class Renderer:
             return s
         return Markup('<span class="cite-text">{}</span>').format(source.text)
 
-    def step_html(self, step) -> Markup:
-        param, here, there = step
+    def inclusion_html(self, param, x: str, y: str) -> Markup:
         order = param.kind
-        a, b = (here, there) if order.leq(here, there) else (there, here)
+        a, b = (x, y) if order.leq(x, y) else (y, x)
         return Markup("{} ⊑ {}").format(Markup(order.html(a)), Markup(order.html(b)))
+
+    def result_link(self, res: Result, current: Problem, root: str) -> Markup:
+        if res.problem_id == current.id:
+            return Markup('<a href="#{}" data-close>{}</a>').format(res.id, res.id)
+        return Markup('<a href="{}problems/{}.html#{}">{}</a>').format(
+            root, res.problem_id, res.id, res.id)
+
+    def problem_link(self, p: Problem, root: str) -> Markup:
+        return Markup('<a href="{}problems/{}.html">{}</a>').format(root, p.id, p.name)
+
+    def derivation_html(self, s: Support, current: Problem, root: str) -> Markup:
+        """Human-readable derivation of a bound (SPEC §4.4, provenance)."""
+        res, origin = s.result, s.steps[0]
+        link = self.result_link(res, current, root)
+        if s.exact:
+            return Markup('<span class="tag tag-orig">original</span> {}: {}').format(link, res.claim)
+        where = Markup("")
+        if origin.problem.id != current.id:
+            where = self.problem_link(origin.problem, root) + Markup(" ")
+        out = Markup('<span class="tag">derived</span> from {}{} {}: {}').format(
+            where, link, fmt_tuple(origin.problem, origin.tuple), res.claim)
+        steps = []
+        for st in s.steps[1:]:
+            if st.kind == "move":
+                diffs = [self.inclusion_html(q, a, b) for q, a, b
+                         in zip(st.problem.parameters, st.frm, st.tuple) if a != b]
+                steps.append(Markup("{} since {}").format(
+                    fmt_tuple(st.problem, st.tuple), Markup(", ").join(diffs)))
+            else:
+                steps.append(Markup('{} {} by rule <a href="{}about.html#{}">{}</a>').format(
+                    self.problem_link(st.problem, root), fmt_tuple(st.problem, st.tuple),
+                    root, st.rule.id, st.rule.name))
+        if steps:
+            out += Markup('<ol class="d-steps">') + Markup("").join(
+                Markup("<li>→ {}</li>").format(x) for x in steps) + Markup("</ol>")
+        return out
+
+    def related_rules(self, p: Problem) -> list[tuple[str, Rule]]:
+        out = []
+        for rule in self.db.rules:
+            if rule.easier is p:
+                out.append(("reduces to", rule))
+            elif rule.harder is p:
+                out.append(("reduced from", rule))
+        return out
+
+    def mapping_html(self, rule: Rule) -> Markup:
+        """The parameter map, or empty if it maps each parameter to the one with the same name."""
+        if all(k == "param" and rule.easier.parameters[v].name == hp.name
+               for hp, (k, v) in zip(rule.harder.parameters, rule.mapping)):
+            return Markup("")
+        parts = []
+        for hp, (k, v) in zip(rule.harder.parameters, rule.mapping):
+            src = Markup("<var>{}</var>").format(rule.easier.parameters[v].name) if k == "param" \
+                else Markup(hp.kind.html(v))
+            parts.append(Markup("<var>{}</var> = {}").format(hp.name, src))
+        return Markup(", ").join(parts)
 
     def cell_style(self, cell: Cell) -> str:
         c = cell.main_class
@@ -100,7 +156,7 @@ class Renderer:
                        usage=self.order_usage(o))
         self.write(out, "references.html", "references.html", "", refs=self.reference_list())
         self.write(out, "about.html", "about.html", "",
-                   n_results=sum(len(p.results) for p in self.db.problems))
+                   n_results=sum(len(p.results) for p in self.db.problems), rules=self.db.rules)
         (out / ".nojekyll").write_text("")
         return sorted(out.rglob("*.html"))
 
@@ -169,7 +225,7 @@ class Renderer:
         legend = [c for c in self.db.classes.linear_extension() if c in used]
         issues = [i for i in a.issues if i.kind in ("contradiction", "collapse")]
         notes = [i for i in a.issues if i.kind not in ("contradiction", "collapse")]
-        return dict(analysis=a, tuples=tuples, cells=cells, tables=tables, extras=extras,
+        return dict(analysis=a, tuples=tuples, related=self.related_rules(p), cells=cells, tables=tables, extras=extras,
                     legend=legend, has_undecidable=any(c.status == "undecidable" for c in cells),
                     issues=issues, notes=notes, fmt_tuple=lambda t: fmt_tuple(p, t))
 

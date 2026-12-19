@@ -1,0 +1,30 @@
+# Seed data to demonstrate the site. These are well-known results, but the
+# entries and citations should be checked (and theorem numbers added) before
+# publishing.
+id: omq-answering-combined
+name: OMQ answering (combined complexity)
+description: >
+  Given an <i>L</i>-ontology <i>O</i>, a <i>Q</i>-query <i>q</i>, an ABox <i>A</i> and a
+  tuple <i>a</i> of individuals, is <i>a</i> a certain answer to <i>q</i> over <i>A</i>
+  under <i>O</i>? Complexity is measured in the size of the whole input.
+tags: [Query answering]
+parameters:
+  - { name: L, kind: logic, direction: monotone }
+  - { name: Q, kind: query_language, direction: monotone, values: [AQ, ELIQ, CQ, UCQ] }
+results:
+  - params: { L: none, Q: CQ }
+    claim: NP-complete
+    source: { ref: chandra1977 }
+  - params: { L: EL, Q: AQ }
+    claim: P-complete
+    source: { ref: baader2005 }
+  - params: { L: ALC, Q: AQ }
+    claim: ExpTime-complete
+    source: { ref: schild1991 }
+  - params: { L: ALC, Q: CQ }
+    claim: in ExpTime
+    source: { ref: lutz2008 }
+    note: Shown for SHQ, which contains ALC.
+  - params: { L: ALCI, Q: CQ }
+    claim: 2ExpTime-complete
+    source: { ref: lutz2008 }

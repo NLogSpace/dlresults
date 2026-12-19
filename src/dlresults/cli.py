@@ -8,13 +8,9 @@ from pathlib import Path
 
 import yaml
 
-from .inference import Analysis, analyze
-from .load import DataError, Database, load
+from .inference import Analysis, analyze_all
+from .load import DataError, load
 from .render import Renderer
-
-
-def _analyze_all(db: Database) -> dict[str, Analysis]:
-    return {p.id: analyze(p, db.classes) for p in db.problems}
 
 
 def _report(analyses: dict[str, Analysis], verbose: bool) -> tuple[int, int]:
@@ -61,7 +57,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{len(e.errors)} validation error(s); nothing was built.", file=sys.stderr)
         return 2
 
-    analyses = _analyze_all(db)
+    analyses = analyze_all(db)
     errors, warnings = _report(analyses, args.verbose)
     n = sum(len(p.results) for p in db.problems)
     summary = (f"{len(db.problems)} problems, {n} original results; "

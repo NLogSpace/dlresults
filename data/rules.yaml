@@ -1,0 +1,8 @@
+# Reduction rules between problems (SPEC §2.5): `easier` reduces to `harder`.
+- name: Data complexity is at most combined complexity
+  easier: omq-answering-data
+  harder: omq-answering-combined
+  description: >
+    For fixed <i>O</i> and <i>q</i>, the data problem is the special case of the
+    combined problem with that <i>O</i> and <i>q</i>; and if the data problem is hard
+    for some fixed <i>O</i> and <i>q</i>, adding them to the ABox is a trivial reduction.

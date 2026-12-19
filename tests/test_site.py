@@ -13,8 +13,10 @@ def test_real_data_checks_and_builds(tmp_path, capsys):
     assert main(["build", "--data", str(ROOT / "data"), "--out", str(out)]) == 0
     assert (out / "index.html").exists()
     assert (out / "static" / "style.css").exists()
-    page = (out / "problems" / "omq-answering.html").read_text()
+    page = (out / "problems" / "omq-answering-data.html").read_text()
     assert "coNP" in page and 'id="cell-dialog"' in page
+    assert "Related problems" in page and "by rule" in page
+    assert "Data complexity is at most combined complexity" in (out / "about.html").read_text()
 
 
 def test_check_fails_on_contradiction(make_data):

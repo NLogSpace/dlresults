@@ -27,6 +27,25 @@ and a best lower bound.</p>
 <p>Clicking an entry shows where each bound comes from: either an original result at that
 entry, or the original results it was derived from, with the inclusions used.</p>
 
+<h2>Reductions between problems</h2>
+<p>Different ways of measuring complexity, such as data and combined complexity, are
+separate problems. <em>Reduction rules</em> connect them: if problem A reduces to
+problem B (with a map between their parameters), upper bounds for B carry over to A,
+and lower bounds for A carry over to B. Rules and the inclusions above are combined,
+so results can travel along several steps.</p>
+{% if rules %}
+<ul class="rules">
+  {% for rule in rules %}
+  <li id="{{ rule.id }}"><strong>{{ rule.name }}.</strong>
+    {{ r.problem_link(rule.easier, root) }} reduces to {{ r.problem_link(rule.harder, root) }}
+    {% set m = r.mapping_html(rule) %}{% if m %}<span class="muted">({{ m }})</span>{% endif %}.
+    {% if rule.description %}{{ rule.description | safe }}{% endif %}
+    {% if rule.source %}<span class="small">{{ r.source_html(rule.source, root) }}</span>{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+
 <h2>Consistency checks</h2>
 <p>If an entry gets a lower bound L and an upper bound U with L ⋢ U, the data claims something
 unexpected. If a known separation (such as P ⊊ ExpTime) rules this out, or if the entry is

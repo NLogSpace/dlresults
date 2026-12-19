@@ -63,3 +63,23 @@ class Problem:
     tags: list[str] = field(default_factory=list)
     results: list[Result] = field(default_factory=list)
     file: str = ""
+
+
+@dataclass(eq=False)
+class Rule:
+    """`easier` at tuple t reduces to `harder` at map(t) (SPEC §2.5)."""
+    index: int
+    name: str
+    easier: Problem
+    harder: Problem
+    # for each parameter of `harder`: ("param", index into easier.parameters) or ("const", element id)
+    mapping: list[tuple[str, int | str]]
+    description: str | None = None
+    source: Source | None = None
+
+    @property
+    def id(self) -> str:
+        return f"rule-{self.index + 1}"
+
+    def map(self, t: tuple[str, ...]) -> tuple[str, ...]:
+        return tuple(t[v] if k == "param" else v for k, v in self.mapping)

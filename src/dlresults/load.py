@@ -9,7 +9,7 @@ import yaml
 
 from . import bibtex
 from .claims import ClaimError, parse_claim
-from .model import Bound, Parameter, Problem, Result, Source
+from .model import Bound, Parameter, Problem, Result, Rule, Source
 from .orders import ComplexityOrder, Element, Order, OrderError
 
 CLASS_ORDER = "complexity_class"
@@ -28,6 +28,7 @@ class Database:
     classes: ComplexityOrder
     problems: list[Problem]
     references: dict[str, bibtex.BibEntry] = field(default_factory=dict)
+    rules: list[Rule] = field(default_factory=list)
 
     @property
     def kinds(self) -> dict[str, Order]:
@@ -200,4 +201,61 @@ def load(data_dir: str | Path) -> Database:
             db.problems.append(p)
     if errors:
         raise DataError(errors)
+
+    rules_file = data / "rules.yaml"
+    if rules_file.exists():
+        raw = _read_yaml(rules_file) or []
+        if not isinstance(raw, list):
+            raise DataError([f"{rules_file}: expected a list of rules"])
+        for i, r in enumerate(raw):
+            try:
+                db.rules.append(_rule(i, r, db))
+            except (ValueError, OrderError, AttributeError, TypeError) as e:
+                errors.append(f"{rules_file}: rule #{i + 1}: {e}")
+    if errors:
+        raise DataError(errors)
     return db
+
+
+def _rule(i: int, r: dict, db: Database) -> Rule:
+    problems = {p.id: p for p in db.problems}
+    extra = set(r) - {"name", "easier", "harder", "params", "description", "source"}
+    if extra:
+        raise ValueError(f"unknown fields {sorted(extra)}")
+    for key in ("easier", "harder"):
+        if r.get(key) not in problems:
+            raise ValueError(f"{key}: unknown problem '{r.get(key)}'")
+    easier, harder = problems[r["easier"]], problems[r["harder"]]
+    if easier is harder:
+        raise ValueError("a rule must connect two different problems")
+    e_index = {p.name: j for j, p in enumerate(easier.parameters)}
+    given = r.get("params")
+    if given is None:
+        given = {p.name: p.name for p in harder.parameters}
+    if not isinstance(given, dict):
+        raise ValueError("params must map parameters of 'harder' to parameters of 'easier'")
+    h_names = {p.name for p in harder.parameters}
+    if set(given) - h_names:
+        raise ValueError(f"params: {sorted(set(given) - h_names)} are not parameters of '{harder.id}'")
+    mapping: list[tuple[str, int | str]] = []
+    for hp in harder.parameters:
+        if hp.name not in given:
+            raise ValueError(f"params: parameter '{hp.name}' of '{harder.id}' is not mapped")
+        v = given[hp.name]
+        if isinstance(v, dict):
+            if set(v) != {"value"}:
+                raise ValueError(f"params: {hp.name}: a constant is written {{ value: <element> }}")
+            mapping.append(("const", hp.kind.resolve(v["value"])))
+            continue
+        if v not in e_index:
+            raise ValueError(f"params: {hp.name}: '{v}' is not a parameter of '{easier.id}'")
+        ep = easier.parameters[e_index[v]]
+        if ep.kind is not hp.kind:
+            raise ValueError(f"params: {hp.name} ({hp.kind.id}) cannot be mapped to "
+                             f"{ep.name} ({ep.kind.id})")
+        mapping.append(("param", e_index[v]))
+    source = _source(r.get("source"), "source")
+    if source and source.ref and source.ref not in db.references:
+        raise ValueError(f"unknown reference key '{source.ref}'")
+    name = _str(r.get("name")) or f"{easier.name} reduces to {harder.name}"
+    return Rule(i, name, easier, harder, mapping, _str(r.get("description")), source)
