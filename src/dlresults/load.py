@@ -60,6 +60,21 @@ def _str(x):
     return None if x is None else str(x)
 
 
+def _syntax(raw, where: str) -> list[tuple[str, str]]:
+    """Syntax rules: a list of one-key mappings `heading: rule`."""
+    if raw is None:
+        return []
+    if not isinstance(raw, list):
+        raise ValueError(f"{where}: syntax must be a list of 'heading: rule' entries")
+    rules = []
+    for item in raw:
+        if not isinstance(item, dict) or len(item) != 1:
+            raise ValueError(f"{where}: syntax entry {item!r} must be a single 'heading: rule' pair")
+        (heading, rule), = item.items()
+        rules.append((str(heading), str(rule)))
+    return rules
+
+
 def _load_order(path: Path) -> Order:
     raw = _read_yaml(path)
     oid = path.stem
@@ -73,7 +88,8 @@ def _load_order(path: Path) -> Order:
             elements.append(Element(
                 id=str(e["id"]), label=_str(e.get("label")), description=_str(e.get("description")),
                 aliases=[str(a) for a in e.get("aliases") or []],
-                source=_source(e.get("source"), f"element {e['id']}")))
+                source=_source(e.get("source"), f"element {e['id']}"),
+                syntax=_syntax(e.get("syntax"), f"element {e['id']}")))
         inclusions = []
         for chain in raw.get("inclusions") or []:
             if not isinstance(chain, list) or len(chain) < 2:
@@ -96,7 +112,7 @@ def _load_order(path: Path) -> Order:
             raise ValueError("'separations' are only allowed for complexity classes")
         if raw.get("tight_upper_bounds"):
             raise ValueError("'tight_upper_bounds' are only allowed for complexity classes")
-        return Order(oid, name, elements, inclusions, desc)
+        return Order(oid, name, elements, inclusions, desc, _str(raw.get("syntax_note")))
     except (ValueError, OrderError) as e:
         raise DataError([f"{path}: {e}"]) from None
 

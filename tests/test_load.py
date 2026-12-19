@@ -39,3 +39,25 @@ def test_values_subset_sorted(make_data):
     db = load(make_data({"omq": omq("[]").replace(
         "kind: query_language,", "kind: query_language, values: [UCQ, AQ],")}))
     assert db.problems[0].parameters[1].values == ["AQ", "UCQ"]
+
+
+def test_element_syntax(make_data):
+    logics = """
+    syntax_note: "$A$ is a concept name."
+    elements:
+      - id: a
+        syntax:
+          - Concepts: '$C ::= A$'
+          - Concept inclusions: '$C \\sqsubseteq D$'
+      - b
+    inclusions: [[a, b]]
+    """
+    db = load(make_data({}, logics=logics))
+    order = db.orders["logic"]
+    assert order.syntax_note == "$A$ is a concept name."
+    assert order.elements["a"].syntax == [("Concepts", "$C ::= A$"),
+                                          ("Concept inclusions", "$C \\sqsubseteq D$")]
+    assert order.elements["b"].syntax == []
+    bad = "elements:\n  - id: a\n    syntax: [{x: 1, y: 2}]\n"
+    with pytest.raises(DataError, match="single 'heading: rule' pair"):
+        load(make_data({}, logics=bad))

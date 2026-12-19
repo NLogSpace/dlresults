@@ -22,6 +22,8 @@ class Element:
     description: str | None = None
     aliases: list[str] = field(default_factory=list)
     source: Source | None = None
+    # syntax rules as (heading, display HTML) pairs, e.g. ("Concepts", "$C ::= A \\mid ...$")
+    syntax: list[tuple[str, str]] = field(default_factory=list)
 
     @property
     def html(self) -> str:
@@ -35,10 +37,12 @@ class Order:
     """
 
     def __init__(self, id: str, name: str, elements: list[Element],
-                 inclusions: list[tuple[str, str]], description: str | None = None):
+                 inclusions: list[tuple[str, str]], description: str | None = None,
+                 syntax_note: str | None = None):
         self.id = id
         self.name = name
         self.description = description
+        self.syntax_note = syntax_note  # conventions for the elements' syntax rules
         self.elements: dict[str, Element] = {}
         self._names: dict[str, str] = {}
         for el in elements:

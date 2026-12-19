@@ -42,12 +42,16 @@ Adding a new parameter kind means adding a file and needs no code change.
 ```yaml
 name: Description logics          # display name (plural), used in navigation
 description: Ontology languages, ordered by syntactic containment.
+syntax_note: "$A$ ranges over concept names, ..."  # optional, conventions shown with syntax rules
 elements:
   - id: EL
     label: '$\mathcal{EL}$'        # optional display HTML with LaTeX math, default: id
     description: "..."            # optional
     aliases: [el]                 # optional alternative ids for result files
     source: { ref: baader2005 }   # optional, reference defining the element
+    syntax:                       # optional syntax rules, each a one-key 'heading: rule' pair
+      - Concepts: '$C, D ::= \top \mid A \mid C \sqcap D \mid \exists r.C$'
+      - Concept inclusions: '$C \sqsubseteq D$'
 inclusions:                       # chains: each list a ⊑ b ⊑ c ...
   - [none, EL, ELI, ELHI]
   - [EL, Horn-ALC, ALC]
@@ -58,6 +62,9 @@ typeset in the browser with KaTeX. Convention for DL names: calligraphic letters
 `\mathcal` (`$\mathcal{ALCI}$`); upright parts go in `\text{}` inside the same math, so the
 whole name is set in one font (`$\text{Horn-}\mathcal{SHIQ}$`,
 `$\text{DL-Lite}^\mathcal{H}_\mathit{horn}$`, `$\text{DL-Lite}_\mathcal{R}$`).
+
+An element's `syntax` rules are shown in its popup on the order page, under the order's
+`syntax_note`. Headings and rules are display text like labels.
 
 The tool uses the reflexive–transitive closure of the declared inclusions.
 Element declaration order is used to break ties when sorting (§5.3).

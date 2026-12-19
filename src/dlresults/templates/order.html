@@ -29,6 +29,13 @@
   <p class="d-eyebrow">{{ order.name }}</p>
   <h2 class="d-title">{{ el.html | safe }}</h2>
   {% if el.description %}<p>{{ el.description | safe }}</p>{% endif %}
+  {% if el.syntax %}
+  <h3 class="d-subhead">Syntax</h3>
+  {% if order.syntax_note %}<p class="muted small">{{ order.syntax_note | safe }}</p>{% endif %}
+  <dl class="d-syntax">
+    {% for heading, rule in el.syntax %}<dt>{{ heading | safe }}</dt><dd>{{ rule | safe }}</dd>{% endfor %}
+  </dl>
+  {% endif %}
   {% if el.source %}<p class="d-source">Source: {{ r.source_html(el.source, root) }}</p>{% endif %}
   <dl class="d-facts">
     {% set below = covers | selectattr(1, "equalto", el.id) | map(attribute=0) | list %}

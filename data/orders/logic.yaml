@@ -1,79 +1,188 @@
 name: Description logics
 description: Ontology languages, ordered by syntactic containment.
+syntax_note: >-
+  $A$ ranges over concept names, $r, s$ over role names and $a$ over individual names.
+  An ontology is a finite set of the listed axioms.
 elements:
   - id: none
     label: "no ontology"
     description: The empty ontology; the problem without any background knowledge.
   - id: DL-Lite_core
     label: '$\text{DL-Lite}_\mathit{core}$'
-    description: Inclusions B1 ⊑ B2 and B1 ⊑ ¬B2 between basic concepts B ::= A | ∃R | ∃R⁻.
+    description: Positive and negative inclusions between basic concepts $A$, $\exists r$, $\exists r^-$.
     source: { ref: artale2009 }
+    syntax:
+      - Roles: '$R ::= r \mid r^-$'
+      - Basic concepts: '$B ::= A \mid \exists R$'
+      - Concept inclusions: '$B_1 \sqsubseteq B_2$, $\quad B_1 \sqsubseteq \neg B_2$'
   - id: DL-Lite_R
     label: '$\text{DL-Lite}_\mathcal{R}$'
     aliases: [DL-Lite_H_core]
-    description: $\text{DL-Lite}_\mathit{core}$ with role inclusions ($\text{DL-Lite}^\mathcal{H}_\mathit{core}$); the basis of OWL 2 QL.
+    description: $\text{DL-Lite}_\mathit{core}$ with role inclusions ($\text{DL-Lite}^\mathcal{H}_\mathit{core}$); the basis of OWL 2 QL. Calvanese et al. also allow negative role inclusions $R_1 \sqsubseteq \neg R_2$; they are not included here.
     source: { ref: calvanese2007 }
+    syntax:
+      - Roles: '$R ::= r \mid r^-$'
+      - Basic concepts: '$B ::= A \mid \exists R$'
+      - Concept inclusions: '$B_1 \sqsubseteq B_2$, $\quad B_1 \sqsubseteq \neg B_2$'
+      - Role inclusions: '$R_1 \sqsubseteq R_2$'
   - id: DL-Lite_horn
     label: '$\text{DL-Lite}_\mathit{horn}$'
     description: $\text{DL-Lite}_\mathit{core}$ with conjunctions of basic concepts on the left-hand side.
     source: { ref: artale2009 }
+    syntax:
+      - Roles: '$R ::= r \mid r^-$'
+      - Basic concepts: '$B ::= A \mid \exists R$'
+      - Concept inclusions: '$B_1 \sqcap \dots \sqcap B_n \sqsubseteq B$, $\quad B_1 \sqcap \dots \sqcap B_n \sqsubseteq \bot$ $\quad (n \geq 1)$'
   - id: DL-Lite_H_horn
     label: '$\text{DL-Lite}^\mathcal{H}_\mathit{horn}$'
     description: $\text{DL-Lite}_\mathit{horn}$ with role inclusions.
     source: { ref: artale2009 }
+    syntax:
+      - Roles: '$R ::= r \mid r^-$'
+      - Basic concepts: '$B ::= A \mid \exists R$'
+      - Concept inclusions: '$B_1 \sqcap \dots \sqcap B_n \sqsubseteq B$, $\quad B_1 \sqcap \dots \sqcap B_n \sqsubseteq \bot$ $\quad (n \geq 1)$'
+      - Role inclusions: '$R_1 \sqsubseteq R_2$'
   - id: DL-Lite_krom
     label: '$\text{DL-Lite}_\mathit{krom}$'
-    description: $\text{DL-Lite}_\mathit{core}$ with binary clauses over basic concepts (e.g. ¬B1 ⊑ B2).
+    description: $\text{DL-Lite}_\mathit{core}$ with binary clauses over basic concepts, such as $\neg B_1 \sqsubseteq B_2$.
     source: { ref: artale2009 }
+    syntax:
+      - Roles: '$R ::= r \mid r^-$'
+      - Basic concepts: '$B ::= \top \mid \bot \mid A \mid \exists R$'
+      - Concept inclusions: '$B_1 \sqsubseteq B_2$, $\quad B_1 \sqsubseteq \neg B_2$, $\quad \neg B_1 \sqsubseteq B_2$'
   - id: DL-Lite_bool
     label: '$\text{DL-Lite}_\mathit{bool}$'
-    description: DL-Lite with arbitrary Boolean combinations of basic concepts.
+    description: Inclusions between arbitrary Boolean combinations of basic concepts.
     source: { ref: artale2009 }
+    syntax:
+      - Roles: '$R ::= r \mid r^-$'
+      - Basic concepts: '$B ::= A \mid \exists R$'
+      - Concepts: '$C, D ::= B \mid \neg C \mid C \sqcap D$'
+      - Concept inclusions: '$C \sqsubseteq D$'
   - id: EL
     label: '$\mathcal{EL}$'
-    description: Conjunction, existential restriction, ⊤.
+    description: Conjunction, existential restriction and $\top$.
+    source: { ref: baader2005 }
+    syntax:
+      - Concepts: '$C, D ::= \top \mid A \mid C \sqcap D \mid \exists r.C$'
+      - Concept inclusions: '$C \sqsubseteq D$'
   - id: ELH
     label: '$\mathcal{ELH}$'
     description: $\mathcal{EL}$ with role inclusions.
+    syntax:
+      - Concepts: '$C, D ::= \top \mid A \mid C \sqcap D \mid \exists r.C$'
+      - Concept inclusions: '$C \sqsubseteq D$'
+      - Role inclusions: '$r \sqsubseteq s$'
   - id: ELI
     label: '$\mathcal{ELI}$'
     description: $\mathcal{EL}$ with inverse roles.
+    syntax:
+      - Roles: '$R ::= r \mid r^-$'
+      - Concepts: '$C, D ::= \top \mid A \mid C \sqcap D \mid \exists R.C$'
+      - Concept inclusions: '$C \sqsubseteq D$'
   - id: ELHI
     label: '$\mathcal{ELHI}$'
     description: $\mathcal{EL}$ with role inclusions and inverse roles.
+    syntax:
+      - Roles: '$R, S ::= r \mid r^-$'
+      - Concepts: '$C, D ::= \top \mid A \mid C \sqcap D \mid \exists R.C$'
+      - Concept inclusions: '$C \sqsubseteq D$'
+      - Role inclusions: '$R \sqsubseteq S$'
   - id: Horn-ALC
     label: '$\text{Horn-}\mathcal{ALC}$'
-    description: The Horn fragment of $\mathcal{ALC}$.
+    description: The Horn fragment of $\mathcal{ALC}$, which forbids disjunction in positive positions, such as the right-hand side of an inclusion.
+    source: { ref: krotzsch2013 }
+    syntax:
+      - Left concepts: '$L, L'' ::= \top \mid \bot \mid A \mid L \sqcap L'' \mid L \sqcup L'' \mid \exists r.L$'
+      - Right concepts: '$R, R'' ::= \top \mid \bot \mid A \mid \neg A \mid R \sqcap R'' \mid \neg L \sqcup R \mid \exists r.R \mid \forall r.R$'
+      - Concept inclusions: '$L \sqsubseteq R$'
+      - Normal form: '$A_1 \sqcap \dots \sqcap A_n \sqsubseteq B$, $\quad A \sqsubseteq \exists r.B$, $\quad \exists r.A \sqsubseteq B$, $\quad A \sqsubseteq \forall r.B$, where $A, A_i, B$ are concept names, $\top$ or $\bot$'
   - id: Horn-ALCI
     label: '$\text{Horn-}\mathcal{ALCI}$'
     description: The Horn fragment of $\mathcal{ALCI}$.
+    source: { ref: krotzsch2013 }
+    syntax:
+      - Roles: '$P ::= r \mid r^-$'
+      - Left concepts: '$L, L'' ::= \top \mid \bot \mid A \mid L \sqcap L'' \mid L \sqcup L'' \mid \exists P.L$'
+      - Right concepts: '$R, R'' ::= \top \mid \bot \mid A \mid \neg A \mid R \sqcap R'' \mid \neg L \sqcup R \mid \exists P.R \mid \forall P.R$'
+      - Concept inclusions: '$L \sqsubseteq R$'
+      - Normal form: '$A_1 \sqcap \dots \sqcap A_n \sqsubseteq B$, $\quad A \sqsubseteq \exists P.B$, $\quad A \sqsubseteq \forall P.B$, where $A, A_i, B$ are concept names, $\top$ or $\bot$ ($\exists P.A \sqsubseteq B$ is $A \sqsubseteq \forall P^-.B$)'
   - id: ALC
     label: '$\mathcal{ALC}$'
     description: Boolean operators, existential and universal restriction.
+    source: { ref: schmidtschauss1991 }
+    syntax:
+      - Concepts: '$C, D ::= \top \mid \bot \mid A \mid \neg C \mid C \sqcap D \mid C \sqcup D \mid \exists r.C \mid \forall r.C$'
+      - Concept inclusions: '$C \sqsubseteq D$'
   - id: ALCI
     label: '$\mathcal{ALCI}$'
     description: $\mathcal{ALC}$ with inverse roles.
+    syntax:
+      - Roles: '$R ::= r \mid r^-$'
+      - Concepts: '$C, D ::= \top \mid \bot \mid A \mid \neg C \mid C \sqcap D \mid C \sqcup D \mid \exists R.C \mid \forall R.C$'
+      - Concept inclusions: '$C \sqsubseteq D$'
   - id: ALCIO
     label: '$\mathcal{ALCIO}$'
     description: $\mathcal{ALCI}$ with nominals.
+    syntax:
+      - Roles: '$R ::= r \mid r^-$'
+      - Concepts: '$C, D ::= \top \mid \bot \mid A \mid \{a\} \mid \neg C \mid C \sqcap D \mid C \sqcup D \mid \exists R.C \mid \forall R.C$'
+      - Concept inclusions: '$C \sqsubseteq D$'
   - id: ALCOIF
     label: '$\mathcal{ALCOIF}$'
     description: $\mathcal{ALCIO}$ with functional roles.
+    syntax:
+      - Roles: '$R ::= r \mid r^-$'
+      - Concepts: '$C, D ::= \top \mid \bot \mid A \mid \{a\} \mid \neg C \mid C \sqcap D \mid C \sqcup D \mid \exists R.C \mid \forall R.C$'
+      - Concept inclusions: '$C \sqsubseteq D$'
+      - Functionality: '$\mathsf{func}(R)$, i.e. $\top \sqsubseteq ({\leq} 1\, R.\top)$'
   - id: ALCOIQ
     label: '$\mathcal{ALCOIQ}$'
     description: $\mathcal{ALCIO}$ with qualified number restrictions.
+    syntax:
+      - Roles: '$R ::= r \mid r^-$'
+      - Concepts: '$C, D ::= \top \mid \bot \mid A \mid \{a\} \mid \neg C \mid C \sqcap D \mid C \sqcup D \mid \exists R.C \mid \forall R.C \mid ({\geq} n\, R.C) \mid ({\leq} n\, R.C)$ $\quad (n \geq 0$, in binary$)$'
+      - Concept inclusions: '$C \sqsubseteq D$'
   - id: Horn-SHIQ
     label: '$\text{Horn-}\mathcal{SHIQ}$'
-    description: The Horn fragment of $\mathcal{SHIQ}$.
+    description: The Horn fragment of $\mathcal{SHIQ}$, given here in normal form.
+    source: { ref: krotzsch2013 }
+    syntax:
+      - Roles: '$R, S ::= r \mid r^-$'
+      - Concept inclusions (normal form): '$A_1 \sqcap \dots \sqcap A_n \sqsubseteq B$, $\quad A \sqsubseteq \exists R.B$, $\quad \exists R.A \sqsubseteq B$, $\quad A \sqsubseteq \forall R.B$, $\quad A \sqsubseteq ({\leq} 1\, S.B)$ with $S$ simple, where $A, A_i, B$ are concept names, $\top$ or $\bot$'
+      - Role inclusions: '$R \sqsubseteq S$'
+      - Transitivity: '$\mathsf{trans}(R)$'
+      - Simple roles: '$S$ is simple if no transitive role $R$ satisfies $R \sqsubseteq^* S$'
   - id: Horn-SHOIQ
     label: '$\text{Horn-}\mathcal{SHOIQ}$'
-    description: The Horn fragment of $\mathcal{SHOIQ}$.
+    description: The Horn fragment of $\mathcal{SHOIQ}$, given here in normal form.
+    source: { ref: ortiz2011 }
+    syntax:
+      - Roles: '$R, S ::= r \mid r^-$'
+      - Concept inclusions (normal form): '$A_1 \sqcap \dots \sqcap A_n \sqsubseteq B$, $\quad A \sqsubseteq \exists R.B$, $\quad \exists R.A \sqsubseteq B$, $\quad A \sqsubseteq \forall R.B$, $\quad A \sqsubseteq ({\leq} 1\, S.B)$ with $S$ simple, where $A, A_i, B$ are concept names, nominals $\{a\}$, $\top$ or $\bot$'
+      - Role inclusions: '$R \sqsubseteq S$'
+      - Transitivity: '$\mathsf{trans}(R)$'
+      - Simple roles: '$S$ is simple if no transitive role $R$ satisfies $R \sqsubseteq^* S$'
   - id: SHIQ
     label: '$\mathcal{SHIQ}$'
     description: $\mathcal{ALCI}$ with transitive roles, role inclusions and qualified number restrictions (on simple roles).
+    syntax:
+      - Roles: '$R, S ::= r \mid r^-$'
+      - Concepts: '$C, D ::= \top \mid \bot \mid A \mid \neg C \mid C \sqcap D \mid C \sqcup D \mid \exists R.C \mid \forall R.C \mid ({\geq} n\, S.C) \mid ({\leq} n\, S.C)$ with $S$ simple'
+      - Concept inclusions: '$C \sqsubseteq D$'
+      - Role inclusions: '$R \sqsubseteq S$'
+      - Transitivity: '$\mathsf{trans}(R)$'
+      - Simple roles: '$S$ is simple if no transitive role $R$ satisfies $R \sqsubseteq^* S$'
   - id: SHOIQ
     label: '$\mathcal{SHOIQ}$'
     description: $\mathcal{SHIQ}$ with nominals; the basis of OWL DL.
+    syntax:
+      - Roles: '$R, S ::= r \mid r^-$'
+      - Concepts: '$C, D ::= \top \mid \bot \mid A \mid \{a\} \mid \neg C \mid C \sqcap D \mid C \sqcup D \mid \exists R.C \mid \forall R.C \mid ({\geq} n\, S.C) \mid ({\leq} n\, S.C)$ with $S$ simple'
+      - Concept inclusions: '$C \sqsubseteq D$'
+      - Role inclusions: '$R \sqsubseteq S$'
+      - Transitivity: '$\mathsf{trans}(R)$'
+      - Simple roles: '$S$ is simple if no transitive role $R$ satisfies $R \sqsubseteq^* S$'
 inclusions:
   - [none, EL, ELI, ELHI]
   - [EL, ELH, ELHI]
