@@ -3,272 +3,321 @@
 ## 1. Goal
 
 A curated, citable collection of computational complexity results for reasoning
-problems in description logics (DLs). Results are entered once, with a source,
-and the tool **infers** further results using inclusions between logics and
-query languages, and between complexity classes. The output is a **static
-website**: choose a problem, see a table of the best known bounds for every
-parameter combination, with sources and an explanation of how each entry
+problems in description logics (DLs). Results are entered once, with a source.
+The tool **infers** more results from inclusions between parameter values
+(logics, query languages, …) and between complexity classes. The output is a
+**static website**: choose a problem, see a table of the best known bounds for
+every parameter combination, with sources and an explanation of how each entry
 was derived.
 
-Non-goals (for now): a web backend, user accounts, editing in the browser,
-problems with more than two displayed parameters.
+Non-goals: a web backend, user accounts, editing in the browser, modelling
+reduction types.
 
 ## 2. Data model
 
-All data lives in human-editable text files under `data/` (proposed format:
-YAML), one file per entity kind, plus one file per problem for its results.
+All data lives in human-editable YAML files under `data/`, plus BibTeX for
+references:
 
-### 2.1 Partially ordered sets ("orders")
-
-Logics, query languages and complexity classes are each a **poset**. An order
-is given by a list of elements and a list of *declared* inclusions `a ⊑ b`.
-The tool uses the reflexive–transitive closure of the declared inclusions.
-
-Validation:
-- every name in an inclusion must be a declared element;
-- the closure must be antisymmetric (no cycles) — cycles are an error, since
-  they almost always mean a typo or two names for the same thing (use an
-  `aliases` field instead).
-
-Each element has:
-
-| field         | required | meaning                                             |
-|---------------|----------|-----------------------------------------------------|
-| `id`          | yes      | stable identifier used in data files (e.g. `ALCI`)  |
-| `label`       | no       | display name, may contain HTML/MathML (e.g. `𝓔𝓛`)  |
-| `description` | no       | short text shown on hover / in a glossary           |
-| `aliases`     | no       | alternative ids accepted in result files            |
-| `source`      | no       | reference defining it                               |
-
-### 2.2 Logics
-
-Ontology languages, ordered by syntactic containment ("every L-ontology is an
-L'-ontology"). Example: `none ⊑ EL ⊑ ELI ⊑ Horn-ALCI ⊑ ALCI ⊑ ALCIO ⊑ … ⊑ FO`.
-A bottom element "no ontology" is allowed and useful.
-
-### 2.3 Query languages
-
-Ordered by containment. Example: `AQ ⊑ ELQ ⊑ ELIQ ⊑ rootedCQ ⊑ CQ ⊑ UCQ ⊑ Datalog`.
-
-### 2.4 Complexity classes
-
-Ordered by known inclusion (`P ⊑ NP`, `P ⊑ coNP`, `NP ⊑ PSpace`, …).
-Two special elements are part of the model rather than ordinary classes:
-
-- `decidable` — top of all decidable classes; usable only as an upper bound.
-- `undecidable` — usable only as a lower bound ("undecidable"); it is
-  above every class and contradicts every upper bound.
-
-Optionally (later): a list of **known separations** (e.g. `P ≠ ExpTime`)
-used for consistency checking (§4.4).
-
-### 2.5 Parameter kinds
-
-A parameter kind names the poset its values range over. Initially: `logic`,
-`query_language`. The design must allow adding new kinds (e.g. `data_complexity`
-vs `combined_complexity`, number encodings, …) by adding a new order file,
-without code changes.
-
-### 2.6 Problems
-
-| field         | meaning                                                         |
-|---------------|-----------------------------------------------------------------|
-| `id`          | identifier, used in URLs (`omq-answering`)                      |
-| `name`        | display name ("Ontology-mediated query answering")              |
-| `description` | definition of the problem; may refer to parameters by name     |
-| `parameters`  | ordered list of parameters (see below)                          |
-| `tags`        | optional, for grouping on the index page                        |
-
-Each parameter has:
-
-| field       | meaning                                                            |
-|-------------|--------------------------------------------------------------------|
-| `name`      | name used in the description, e.g. `L`, `Q`                         |
-| `kind`      | parameter kind (`logic`, `query_language`)                          |
-| `monotone`  | `true` / `false` (see §3)                                           |
-| `values`    | optional subset of the poset to display (default: all elements)     |
-
-### 2.7 Results
-
-A result is a statement about one parameter tuple of one problem:
-
-```yaml
-- params: { L: ALC, Q: UCQ }
-  claim: coNP-complete        # forms: "in C", "C-hard", "C-complete",
-                              #        "decidable", "undecidable"
-  source: { ref: lutz2008, where: "Thm. 3" }
-  note: "optional free text"
+```
+data/
+  orders/
+    complexity_class.yaml     # the complexity classes (required, special)
+    logic.yaml                # one file per parameter kind
+    query_language.yaml
+    complexity_measure.yaml
+  problems/
+    <problem-id>.yaml         # problem definition + its original results
+  references.bib
 ```
 
-`C-complete` is shorthand for the two results `in C` and `C-hard`.
-`source` refers to an entry in `data/references.bib` (BibTeX, so it can be
-copied from DBLP). `source` is optional but results without a source are
-visibly marked as "unsourced" on the website.
+### 2.1 Orders (partially ordered sets)
 
-Results entered in the data files are **original** results. All others are
-**derived**.
+Every file in `data/orders/` defines one **order**: a poset of named elements.
+Its file name (without `.yaml`) is the order's id; for all orders except
+`complexity_class` this id is also a **parameter kind** that problems can use.
+Adding a new parameter kind means adding a file and needs no code change.
 
-## 3. Semantics of monotonicity
+```yaml
+name: Description logics          # display name (plural), used in navigation
+description: Ontology languages, ordered by syntactic containment.
+elements:
+  - id: EL
+    label: "𝓔𝓛"                  # optional display HTML, default: id
+    description: "..."            # optional
+    aliases: [el]                 # optional alternative ids for result files
+    source: { ref: baader2005 }   # optional, reference defining the element
+inclusions:                       # chains: each list a ⊑ b ⊑ c ...
+  - [none, EL, ELI, ELHI]
+  - [EL, Horn-ALC, ALC]
+```
 
-For a problem P with a monotone parameter of kind K, the intended meaning is:
-if `a ⊑ b` in K, then P with value `a` reduces to P with value `b` (all other
-parameters fixed) — informally, "larger is at least as hard". This is true for
-containment of ontology languages and query languages in OMQ answering,
-satisfiability, etc.
+The tool uses the reflexive–transitive closure of the declared inclusions.
+Element declaration order is used to break ties when sorting (§5.3).
 
-A non-monotone parameter gives no transfer at all: results stay on that exact
-value.
+Validation (errors): duplicate ids or aliases, inclusions mentioning unknown
+elements, cycles in the closure.
 
-(Possible later extension: `antitone` parameters, where smaller is harder,
-e.g. a parameter that restricts the input. The inference engine should treat
-direction per parameter so this is a small change.)
+### 2.2 Complexity classes
+
+`complexity_class.yaml` is an order as above, plus:
+
+```yaml
+separations:            # known strict inclusions A ⊊ B, used in §4.4
+  - [P, ExpTime]
+  - [PSpace, ExpSpace]
+```
+
+Reserved ids, added automatically if not declared:
+
+- `trivial`: bottom of the order; the problem has a constant answer. It can
+  only be an upper bound.
+- `decidable`: top of the order (every class ⊑ `decidable`). It can only be an
+  upper bound.
+
+`undecidable` is **not** a class but a separate lower-bound claim (§2.4). It
+beats every lower bound and contradicts every upper bound.
+
+### 2.3 Problems
+
+```yaml
+id: omq-answering                 # must equal the file name; used in URLs
+name: Ontology-mediated query answering
+description: >                    # HTML allowed; may refer to parameter names
+  Given an <i>L</i>-ontology, a <i>Q</i>-query, an ABox and a tuple, ...
+tags: [query answering]           # optional, for grouping on the index page
+parameters:
+  - name: L
+    kind: logic                   # id of an order in data/orders/
+    direction: monotone           # monotone | antitone | none
+    values: [EL, ALC, ALCI]       # optional subset to display (default: all)
+  - name: Q
+    kind: query_language
+    direction: monotone
+results:
+  - params: { L: ALC, Q: UCQ }
+    claim: coNP-complete
+    source: { ref: lutz2008, where: "Thm. 3" }
+    note: "optional free text, e.g. conditions such as 'unary encoding'"
+```
+
+Parameter **direction** (§3): `monotone` (larger value ⇒ at least as hard),
+`antitone` (larger value ⇒ at most as hard), `none` (no transfer).
+
+### 2.4 Results
+
+A result is a **claim** about one parameter tuple of one problem. Claim forms:
+
+| claim            | meaning                                  |
+|------------------|------------------------------------------|
+| `in C`           | upper bound C                            |
+| `C-hard`         | lower bound C                            |
+| `C-complete`     | both `in C` and `C-hard`                 |
+| `trivial`        | same as `in trivial`                     |
+| `decidable`      | same as `in decidable`                   |
+| `undecidable`    | the undecidable lower bound              |
+
+`C` is a class id or alias. Invalid: `trivial-hard`, `decidable-hard`,
+`*-complete` for `trivial`/`decidable`, `in undecidable`.
+
+`params` must give exactly one value for each parameter; values may be any
+element of the parameter's order (also outside the displayed `values`).
+
+**Sources.** `source` is one of:
+- `{ ref: <bibtex key>, where: <optional location, e.g. "Thm. 3"> }`
+- `{ text: "free-text citation" }` for incomplete citations
+
+`source` is optional. Results without one are **unsourced** and marked as such
+on the website.
+
+Results in the data files are **original** results. All others are **derived**.
+
+## 3. Meaning of the parameter directions
+
+For a problem P and a parameter of kind K, with `a ⊑ b` in K and all other
+parameters fixed:
+
+- `monotone`: P with `a` reduces to P with `b` ("larger is at least as hard").
+  Examples: the ontology language and the query language in OMQ answering;
+  data complexity ⊑ combined complexity.
+- `antitone`: P with `b` reduces to P with `a`.
+- `none`: no transfer; results stay on the exact value.
 
 ## 4. Inference
 
 ### 4.1 Transfer along parameters
 
-For tuples `s = (s_1..s_n)` and `t = (t_1..t_n)` define `t ≤ s` iff for every
-parameter i: `t_i ⊑ s_i` if parameter i is monotone, and `t_i = s_i` otherwise.
+For tuples `s, t` define `t ≼ s` ("t is at most as hard as s") iff for every
+parameter i:
+- monotone: `t_i ⊑ s_i`
+- antitone: `s_i ⊑ t_i`
+- none: `t_i = s_i`
 
-- An upper bound `in C` at `s` holds at every `t ≤ s`.
-- A lower bound `C-hard` (or `undecidable`) at `s` holds at every `t ≥ s`.
+Then:
+- an upper bound at `s` holds at every `t ≼ s`;
+- a lower bound (including `undecidable`) at `s` holds at every `t ≽ s`.
 
-Note that `≤` is reflexive in every component: (ALC, UCQ) in coNP must yield
-(EL, UCQ) and (ALC, CQ) in coNP, not only (EL, CQ).
+`⊑` is reflexive, so (ALC, UCQ) in coNP yields (EL, UCQ), (ALC, CQ) and
+(EL, CQ) in coNP.
 
 ### 4.2 Transfer along complexity classes
 
 - `in C` and `C ⊑ D` ⇒ `in D`.
-- `C-hard` and `D ⊑ C` ⇒ `D-hard` (assuming the standard reductions; we do
-  not model reduction types for now).
+- `C-hard` and `D ⊑ C` ⇒ `D-hard` (we assume the standard reductions).
 
-These are not materialised; they are used to pick the *best* bounds.
+These are used to pick the *best* bounds and are not stored.
 
 ### 4.3 Best known result per tuple
 
-For each tuple collect all upper and lower bounds (original and derived).
+For each tuple collect all upper and lower bounds that transfer to it.
 
-- Best upper bounds = the ⊑-minimal classes among the upper bounds.
-- Best lower bounds = the ⊑-maximal classes among the lower bounds.
-- If there is a single best upper bound C and C is also among the best lower
-  bounds, the result is **C-complete**.
-- Otherwise display all best lower bounds and all best upper bounds, e.g.
-  "NP-hard, coNP-hard, in PSpace". Incomparable classes may both appear.
-- `undecidable` is displayed as "undecidable"; `decidable` as "decidable";
-  never "in decidable" / "undecidable-hard".
-- No bounds: the cell is empty / "open".
+- **Best upper bounds** are the ⊑-minimal upper bound classes.
+- **Best lower bounds**: `undecidable` if present, otherwise the ⊑-maximal
+  lower bound classes.
+- **Status**:
+  - `undecidable`: the undecidable lower bound is present;
+  - `complete`: exactly one best upper bound C, and C is a best lower bound;
+  - `bounds`: some bounds are known, but the tuple isn't complete;
+  - `open`: no bounds.
+- **Display**: "C-complete", "undecidable", "trivial", "decidable", otherwise
+  all best lower bounds ("C-hard") followed by all best upper bounds
+  ("in D"). Incomparable classes (e.g. NP-hard, coNP-hard) all appear.
 
-For each best bound keep its **provenance**: the original result(s) it
-comes from. If several original results give the same best bound, keep all of
-them (prefer showing original results at this exact tuple first).
+**Provenance.** For each best bound we keep every original result giving
+exactly that bound and transferring to the tuple. Since the bound is optimal,
+these are exactly the results that justify it. Results at the tuple itself come
+first, sourced before unsourced. The website shows the derivation:
+"follows from (L = ALC, Q = UCQ): in coNP [Lutz 2008, Thm. 3], since EL ⊑ ALC".
 
 ### 4.4 Consistency checking
 
-The build reports (and the site visibly flags) a tuple where:
-- `undecidable` coexists with any upper bound (error), or
-- a lower bound `C-hard` and an upper bound `in D` with `C ⋢ D` — this is
-  either an error in the data or would imply a collapse (warning). With a list
-  of known separations this can be upgraded to an error.
+For every tuple, every best lower bound L and every best upper bound U:
 
-Also warn about original results that are already implied by other original
-results (redundant entries), as a curation aid.
+- `L = undecidable` → **contradiction** (error).
+- `L ⊑ U` → fine.
+- `U ⊑ A` and `B ⊑ L` for a known separation `A ⊊ B` → **contradiction**
+  (error): it would mean L ⊆ U ⊆ A ⊊ B ⊆ L.
+- otherwise → **collapse warning**: the data implies L ⊆ U, which is not known.
 
-### 4.5 Implementation notes
+Issues are grouped by the pair of original results that cause them, so one bad
+entry is reported once. The website shows them on the affected cells and in a
+"Data issues" section on the problem page.
 
-Posets are tiny (tens of elements); compute the closure once as a set of
-pairs or as per-element up/down sets. Do the transfer by iterating over the
-original results and the Cartesian product of the parameter values (at most a
-few hundred tuples per problem) — no clever algorithm needed. The inference
-must be deterministic so that the generated site is reproducible.
+### 4.5 Curation checks
+
+- **Redundant** (info): an original bound that is implied by another original
+  result, i.e. there's a bound of the same kind at `s'` that transfers to `s`
+  and has a class at least as good.
+- **Unsourced** (warning): an original result without a source.
+
+### 4.6 Errors, warnings, exit codes
+
+- Validation errors (unknown names, bad claims, cycles, unknown reference keys,
+  missing or extra parameters, …) abort `build` and `check` with a message
+  naming the file and result.
+- `check` exits non-zero on contradictions; with `--strict` also on warnings.
+- `build` reports contradictions and warnings but still builds; contradictions
+  are flagged on the site.
+- Inference is deterministic, so the generated site is reproducible.
 
 ## 5. Website
 
-Static HTML/CSS (+ small vanilla JS, no framework required), generated by
-one command into `site/`, deployable to GitHub Pages.
+Static HTML + CSS + a small vanilla JS file, generated into `site/`. All links
+are relative, so the site works from any path (GitHub Pages, a sub-directory,
+or `file://`). No external fonts, scripts or trackers.
 
 ### 5.1 Pages
 
-- **Index**: title, short intro, list/cards of problems (grouped by tags),
-  each with description and number of original results. A problem selector
-  (dropdown or search) at the top.
-- **Problem page** (`/problems/<id>.html`):
-  - name, formal description, parameters with their kinds and monotonicity;
-  - the results table (§5.2);
-  - a legend of the colour scale;
-  - a list of all original results with sources (sortable by tuple).
-- **Logics / query languages / complexity classes**: glossary pages that also
-  render each poset as a Hasse diagram (generated SVG).
-- **References**: bibliography; each reference links to the results citing it.
-- **About**: how inference works, how to contribute (pull request with a
-  data-file change).
+- **Index** (`index.html`): intro, a problem selector at the top, and problem
+  cards grouped by tag, each with its description and number of original
+  results.
+- **Problem** (`problems/<id>.html`):
+  - name, description, parameters with kind and direction;
+  - the results table (§5.2) with its controls;
+  - a legend for the colour scale and markers;
+  - "Data issues" (if any);
+  - all original results with their sources.
+- **Order glossaries** (`orders/<id>.html`), one per order: a Hasse diagram
+  (generated inline SVG) and a list of elements with labels, descriptions,
+  aliases and sources.
+- **References** (`references.html`): bibliography; each entry links to the
+  results citing it.
+- **About** (`about.html`): how inference works and how to contribute.
 
 ### 5.2 Results table
 
-- 1 parameter: one column of results, rows = parameter values.
-- 2 parameters: rows = first parameter, columns = second (with a toggle to
-  transpose).
-- Rows/columns are ordered by a linear extension of the poset (topological
-  sort, ties broken by declaration order), so "easier" logics come first.
-- Each cell shows the best result in compact form ("coNP-c.", "in ExpTime",
-  "PSpace-h.") and is colour-coded by complexity: complete = solid colour of
-  the class, only bounds = lighter/striped, open = empty, undecidable = dark.
-- Cell markers: original vs. derived (e.g. a small dot for original results),
-  warning marker for inconsistencies, "unsourced" marker.
-- Clicking (or hovering) a cell opens a detail panel: full bounds, each with
-  its source and derivation ("follows from (ALC, UCQ) in coNP [Lutz 2008,
-  Thm. 3] since EL ⊑ ALC").
-- Option to hide rows/columns without any result.
-- Problems with more than two parameters: not supported in the table yet;
-  build should fail with a clear message (or later: fix extra parameters via
-  selectors).
+- 1 parameter: one column, rows = values.
+- 2 parameters: rows = first parameter, columns = second; a **transpose**
+  toggle swaps them.
+- More than 2 parameters: the first two are the table axes, the others are
+  chosen with **selectors** above the table.
+- Rows and columns follow a linear extension of the order (§5.3), so easier
+  logics come first.
+- Each cell shows the best result in compact form and is **colour-coded** by
+  complexity (§5.4).
+- Markers: a dot for an original result at this tuple, ⚠ for a contradiction or
+  collapse warning, "?" when a displayed bound rests only on unsourced results.
+- Clicking a cell opens a **detail dialog** with all best bounds, each with its
+  provenance, sources and derivation.
+- **Hide empty** toggle: hides rows and columns without any result.
+- The page is usable without JS: the table renders; only the dialog and toggles
+  need JS.
 
-### 5.3 Design
+### 5.3 Sorting
 
-Clean, academic look: readable serif or humanist sans font, generous
-whitespace, responsive (table scrolls horizontally on small screens), light
-and dark mode, accessible colours (colour is never the only signal — the text
-is always there). Proper DL typography where useful (calligraphic letters for
-logic names via `label`).
+Values are sorted by a linear extension of the order (Kahn's algorithm, ties
+broken by declaration order).
+
+### 5.4 Design
+
+- Clean, academic look: serif headings, system sans body, generous whitespace,
+  max content width, responsive (wide tables scroll horizontally), light and
+  dark mode via `prefers-color-scheme`.
+- Colour scale: each class gets a hue from its height in the class order (green
+  = easy → red = hard); undecidable is a dark slate colour.
+  - `complete` / `undecidable`: solid fill;
+  - `bounds`: diagonal stripes in the hue of the best lower bound (or the best
+    upper bound if there's no lower bound);
+  - `open`: empty.
+- Colour is never the only signal: the text is always there.
 
 ## 6. Tooling
 
-- Language: Python 3.12, dependencies managed with a `pyproject.toml`
-  (PyYAML, Jinja2, a BibTeX parser). No venv checked in.
-- `python -m dlresults build` → validates data, runs inference, writes `site/`.
-- `python -m dlresults check` → validation + consistency report only (for CI).
-- Unit tests (pytest) for: poset closure and cycle detection, transfer rules
-  (incl. the reflexivity case from §4.1), best-result computation, rendering
-  of claims.
-- CI (GitHub Actions): run tests and `check` on every PR, deploy `site/` to
-  GitHub Pages on `main`.
+- Python ≥ 3.11 with `uv`; dependencies are PyYAML and Jinja2 (BibTeX is
+  parsed by a small built-in parser). Dev: pytest.
+- `uv run dlresults build [--data data] [--out site]`
+- `uv run dlresults check [--data data] [--strict]`
+- Preview: `python -m http.server -d site`.
+- Tests: order closure and cycle detection, linear extension, claim parsing,
+  transfer (incl. reflexive components and antitone), best result and
+  provenance, contradiction and collapse detection, redundancy, BibTeX parsing,
+  and a smoke test that builds the real data.
+- CI (`.github/workflows/site.yml`): tests and `check` on every push and pull
+  request; deploys `site/` to GitHub Pages from `main`.
 
-## 7. Proposed repository layout
+## 7. Repository layout
 
 ```
-data/
-  logics.yaml
-  query_languages.yaml
-  complexity_classes.yaml
-  references.bib
-  problems/
-    omq-answering.yaml       # problem definition + its results
-    tbox-satisfiability.yaml
-    query-by-example.yaml
-dlresults/                   # Python package
-  model.py  poset.py  inference.py  load.py  render.py  __main__.py
-templates/                   # Jinja2 templates
-static/                      # CSS, JS
+data/                 # see §2
+src/dlresults/
+  orders.py           # Order, ComplexityOrder, closure, Hasse diagram, sorting
+  model.py            # Problem, Parameter, Result, Bound, Source
+  claims.py           # claim parsing and display
+  load.py             # YAML/BibTeX loading + validation
+  bibtex.py           # minimal BibTeX parser + formatting
+  inference.py        # transfer, best results, provenance, issues
+  render.py           # site generation
+  cli.py
+  templates/          # Jinja2 templates
+  static/             # style.css, app.js
 tests/
-site/                        # generated, git-ignored
+site/                 # generated, git-ignored
 ```
 
-## 8. Open questions
+## 8. Decisions on former open questions
 
-1. Should reduction types matter (e.g. LogSpace vs. polynomial-time reductions
-   for P-hardness)? Proposal: no, for now.
-2. Do we need antitone parameters, or other parameter kinds (data vs. combined
-   complexity) soon? Data vs. combined complexity could be a parameter kind
-   or simply two separate problems.
-3. Should results be able to carry conditions (e.g. "unless P = NP",
-   "for unary encoding")? Proposal: free-text `note` for now.
-4. Hosting: GitHub Pages under which name/domain?
+1. Reduction types are not modelled; hardness transfers down the class order.
+2. Antitone parameters are supported. Data vs. combined complexity is a
+   parameter kind `complexity_measure` with `data ⊑ combined` (monotone),
+   shown via a selector when it is a third parameter.
+3. Conditions on results ("unary encoding", …) go in the free-text `note`.
+4. Hosting: GitHub Pages; the name/domain is still to be decided.
