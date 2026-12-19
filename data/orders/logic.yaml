@@ -5,60 +5,75 @@ elements:
     label: "no ontology"
     description: The empty ontology; the problem without any background knowledge.
   - id: DL-Lite_core
-    label: "DL-Lite<sub>core</sub>"
+    label: '$\text{DL-Lite}_\mathit{core}$'
     description: Inclusions B1 ⊑ B2 and B1 ⊑ ¬B2 between basic concepts B ::= A | ∃R | ∃R⁻.
     source: { ref: artale2009 }
   - id: DL-Lite_R
-    label: "DL-Lite<sub>R</sub>"
+    label: '$\text{DL-Lite}_\mathcal{R}$'
     aliases: [DL-Lite_H_core]
-    description: DL-Lite<sub>core</sub> with role inclusions (DL-Lite<sup>H</sup><sub>core</sub>); the basis of OWL 2 QL.
+    description: $\text{DL-Lite}_\mathit{core}$ with role inclusions ($\text{DL-Lite}^\mathcal{H}_\mathit{core}$); the basis of OWL 2 QL.
     source: { ref: calvanese2007 }
   - id: DL-Lite_horn
-    label: "DL-Lite<sub>horn</sub>"
-    description: DL-Lite<sub>core</sub> with conjunctions of basic concepts on the left-hand side.
+    label: '$\text{DL-Lite}_\mathit{horn}$'
+    description: $\text{DL-Lite}_\mathit{core}$ with conjunctions of basic concepts on the left-hand side.
     source: { ref: artale2009 }
   - id: DL-Lite_H_horn
-    label: "DL-Lite<sup>H</sup><sub>horn</sub>"
-    description: DL-Lite<sub>horn</sub> with role inclusions.
+    label: '$\text{DL-Lite}^\mathcal{H}_\mathit{horn}$'
+    description: $\text{DL-Lite}_\mathit{horn}$ with role inclusions.
     source: { ref: artale2009 }
   - id: DL-Lite_krom
-    label: "DL-Lite<sub>krom</sub>"
-    description: DL-Lite<sub>core</sub> with binary clauses over basic concepts (e.g. ¬B1 ⊑ B2).
+    label: '$\text{DL-Lite}_\mathit{krom}$'
+    description: $\text{DL-Lite}_\mathit{core}$ with binary clauses over basic concepts (e.g. ¬B1 ⊑ B2).
     source: { ref: artale2009 }
   - id: DL-Lite_bool
-    label: "DL-Lite<sub>bool</sub>"
+    label: '$\text{DL-Lite}_\mathit{bool}$'
     description: DL-Lite with arbitrary Boolean combinations of basic concepts.
     source: { ref: artale2009 }
   - id: EL
+    label: '$\mathcal{EL}$'
     description: Conjunction, existential restriction, ⊤.
   - id: ELH
-    description: EL with role inclusions.
+    label: '$\mathcal{ELH}$'
+    description: $\mathcal{EL}$ with role inclusions.
   - id: ELI
-    description: EL with inverse roles.
+    label: '$\mathcal{ELI}$'
+    description: $\mathcal{EL}$ with inverse roles.
   - id: ELHI
-    description: EL with role inclusions and inverse roles.
+    label: '$\mathcal{ELHI}$'
+    description: $\mathcal{EL}$ with role inclusions and inverse roles.
   - id: Horn-ALC
-    description: The Horn fragment of ALC.
+    label: '$\text{Horn-}\mathcal{ALC}$'
+    description: The Horn fragment of $\mathcal{ALC}$.
   - id: Horn-ALCI
-    description: The Horn fragment of ALCI.
+    label: '$\text{Horn-}\mathcal{ALCI}$'
+    description: The Horn fragment of $\mathcal{ALCI}$.
   - id: ALC
+    label: '$\mathcal{ALC}$'
     description: Boolean operators, existential and universal restriction.
   - id: ALCI
-    description: ALC with inverse roles.
+    label: '$\mathcal{ALCI}$'
+    description: $\mathcal{ALC}$ with inverse roles.
   - id: ALCIO
-    description: ALCI with nominals.
+    label: '$\mathcal{ALCIO}$'
+    description: $\mathcal{ALCI}$ with nominals.
   - id: ALCOIF
-    description: ALCIO with functional roles.
+    label: '$\mathcal{ALCOIF}$'
+    description: $\mathcal{ALCIO}$ with functional roles.
   - id: ALCOIQ
-    description: ALCIO with qualified number restrictions.
+    label: '$\mathcal{ALCOIQ}$'
+    description: $\mathcal{ALCIO}$ with qualified number restrictions.
   - id: Horn-SHIQ
-    description: The Horn fragment of SHIQ.
+    label: '$\text{Horn-}\mathcal{SHIQ}$'
+    description: The Horn fragment of $\mathcal{SHIQ}$.
   - id: Horn-SHOIQ
-    description: The Horn fragment of SHOIQ.
+    label: '$\text{Horn-}\mathcal{SHOIQ}$'
+    description: The Horn fragment of $\mathcal{SHOIQ}$.
   - id: SHIQ
-    description: ALCI with transitive roles, role inclusions and qualified number restrictions (on simple roles).
+    label: '$\mathcal{SHIQ}$'
+    description: $\mathcal{ALCI}$ with transitive roles, role inclusions and qualified number restrictions (on simple roles).
   - id: SHOIQ
-    description: SHIQ with nominals; the basis of OWL DL.
+    label: '$\mathcal{SHOIQ}$'
+    description: $\mathcal{SHIQ}$ with nominals; the basis of OWL DL.
 inclusions:
   - [none, EL, ELI, ELHI]
   - [EL, ELH, ELHI]

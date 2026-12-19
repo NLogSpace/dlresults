@@ -25,7 +25,7 @@ results:
   - params: { L: Horn-SHOIQ, Q: CQ }
     claim: in P
     source: { ref: ortiz2011, where: "Thm. 5" }
-    note: Shown for conjunctive 2-way regular path queries, also for Horn-SROIQ.
+    note: Shown for conjunctive 2-way regular path queries, also for $\text{Horn-}\mathcal{SROIQ}$.
   - params: { L: ALC, Q: AQ }
     claim: coNP-hard
     source: { ref: schaerf1993 }
@@ -33,11 +33,11 @@ results:
   - params: { L: SHIQ, Q: UCQ }
     claim: in coNP
     source: { ref: ortiz2008 }
-    note: Shown for positive existential queries without transitive roles over SHIQ.
+    note: Shown for positive existential queries without transitive roles over $\mathcal{SHIQ}$.
   - params: { L: ALCIO, Q: UCQ }
     claim: in coNP
     source: { ref: ortiz2008 }
-    note: Shown for positive existential queries without transitive roles over SHOI (and SHOQ).
+    note: Shown for positive existential queries without transitive roles over $\mathcal{SHOI}$ (and $\mathcal{SHOQ}$).
   - params: { L: DL-Lite_H_horn, Q: UCQ }
     claim: in AC0
     source: { ref: artale2009, where: "Thm. 7.1" }

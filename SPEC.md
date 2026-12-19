@@ -44,7 +44,7 @@ name: Description logics          # display name (plural), used in navigation
 description: Ontology languages, ordered by syntactic containment.
 elements:
   - id: EL
-    label: "𝓔𝓛"                  # optional display HTML, default: id
+    label: '$\mathcal{EL}$'        # optional display HTML with LaTeX math, default: id
     description: "..."            # optional
     aliases: [el]                 # optional alternative ids for result files
     source: { ref: baader2005 }   # optional, reference defining the element
@@ -52,6 +52,12 @@ inclusions:                       # chains: each list a ⊑ b ⊑ c ...
   - [none, EL, ELI, ELHI]
   - [EL, Horn-ALC, ALC]
 ```
+
+Display text (labels, descriptions, notes) may contain inline LaTeX between `$...$`,
+typeset in the browser with KaTeX. Convention for DL names: calligraphic letters via
+`\mathcal` (`$\mathcal{ALCI}$`); upright parts go in `\text{}` inside the same math, so the
+whole name is set in one font (`$\text{Horn-}\mathcal{SHIQ}$`,
+`$\text{DL-Lite}^\mathcal{H}_\mathit{horn}$`, `$\text{DL-Lite}_\mathcal{R}$`).
 
 The tool uses the reflexive–transitive closure of the declared inclusions.
 Element declaration order is used to break ties when sorting (§5.3).
@@ -298,8 +304,8 @@ or `file://`). No external fonts, scripts or trackers.
     links to the other problems.
 - **Order glossaries** (`orders/<id>.html`), one per order (in the navigation: parameter
   kinds by number of problems using them, then the complexity classes): a Hasse diagram
-  (generated inline SVG) and a list of elements with labels, descriptions,
-  aliases and sources.
+  (generated inline SVG) whose nodes show the element labels; clicking a node opens a
+  popup with the element's description, source, direct neighbours, id and aliases.
 - **References** (`references.html`): bibliography; each entry links to the
   results citing it.
 - **About** (`about.html`): how inference works, all reduction rules, and how to

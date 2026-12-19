@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import html
 import itertools
+import re
 import shutil
 from html import escape
 from importlib import resources
@@ -61,6 +63,11 @@ class Renderer:
         a, b = (x, y) if order.leq(x, y) else (y, x)
         return Markup("{} ⊑ {}").format(Markup(order.html(a)), Markup(order.html(b)))
 
+    def tuple_html(self, problem: Problem, t: tuple[str, ...]) -> Markup:
+        return Markup("({})").format(Markup(", ").join(
+            Markup("<var>{}</var> = {}").format(p.name, Markup(p.kind.html(v)))
+            for p, v in zip(problem.parameters, t)))
+
     def result_link(self, res: Result, current: Problem, root: str) -> Markup:
         if res.problem_id == current.id:
             return Markup('<a href="#{}" data-close>{}</a>').format(res.id, res.id)
@@ -80,17 +87,17 @@ class Renderer:
         if origin.problem.id != current.id:
             where = self.problem_link(origin.problem, root) + Markup(" ")
         out = Markup('<span class="tag">derived</span> from {}{} {}: {}').format(
-            where, link, fmt_tuple(origin.problem, origin.tuple), res.claim)
+            where, link, self.tuple_html(origin.problem, origin.tuple), res.claim)
         steps = []
         for st in s.steps[1:]:
             if st.kind == "move":
                 diffs = [self.inclusion_html(q, a, b) for q, a, b
                          in zip(st.problem.parameters, st.frm, st.tuple) if a != b]
                 steps.append(Markup("{} since {}").format(
-                    fmt_tuple(st.problem, st.tuple), Markup(", ").join(diffs)))
+                    self.tuple_html(st.problem, st.tuple), Markup(", ").join(diffs)))
             else:
                 steps.append(Markup('{} {} by rule <a href="{}about.html#{}">{}</a>').format(
-                    self.problem_link(st.problem, root), fmt_tuple(st.problem, st.tuple),
+                    self.problem_link(st.problem, root), self.tuple_html(st.problem, st.tuple),
                     root, st.rule.id, st.rule.name))
         if steps:
             out += Markup('<ol class="d-steps">') + Markup("").join(
@@ -232,6 +239,25 @@ class Renderer:
 
 # -- Hasse diagrams ------------------------------------------------------------------
 
+def label_width(label: str) -> float:
+    """Rough rendered width (px) of a display label: HTML, possibly with $...$ math."""
+    text = re.sub(r"<[^>]+>", "", label)
+    width = 0.0
+    for i, part in enumerate(text.split("$")):
+        if i % 2 == 0:
+            width += len(html.unescape(part)) * 7.6
+            continue
+        # inside math: \text{} is normal width; drop other commands and braces;
+        # scripts are small, calligraphic letters wide
+        texts = re.findall(r"\\text\{([^}]*)\}", part)
+        width += sum(len(t) for t in texts) * 7.6
+        core = re.sub(r"\\text\{[^}]*\}|\\[a-zA-Z]+|[{}]", "", part)
+        small = sum(len(t) for t in re.findall(r"[_^]([^_^]*)", core))
+        big = len(core) - core.count("_") - core.count("^") - small
+        width += big * 10.5 + small * 6.5
+    return width
+
+
 def hasse_svg(order: Order) -> str:
     heights = order.heights()
     layers: dict[int, list[str]] = {}
@@ -252,8 +278,8 @@ def hasse_svg(order: Order) -> str:
                 layers[lvl].sort(key=lambda x: (sum(p[n] for n in nbrs[x]) / len(nbrs[x]))
                                  if nbrs[x] else p[x])
 
-    char_w, pad, node_h, gap_x, gap_y = 7.6, 22, 30, 18, 46
-    node_w = max(len(x) for x in order.elements) * char_w + pad
+    pad, node_h, gap_x, gap_y = 22, 30, 18, 46
+    node_w = max(label_width(order.html(x)) for x in order.elements) + pad
     widest = max(len(layer) for layer in layers.values())
     width = widest * node_w + (widest - 1) * gap_x + 20
     top = max(levels)
@@ -277,9 +303,10 @@ def hasse_svg(order: Order) -> str:
         style = ""
         if order.id == CLASS_ORDER and not special:
             style = f' style="--h:{order.hue(x)}"'
-        out.append(f'<a href="#el-{escape(x)}"><g class="node{special}"{style}>'
+        out.append(f'<g class="node{special}"{style}>'
                    f'<rect x="{cx:.1f}" y="{cy:.1f}" width="{node_w:.1f}" height="{node_h}" rx="6"/>'
-                   f'<text x="{cx + node_w / 2:.1f}" y="{cy + node_h / 2 + 4.5:.1f}">{escape(x)}</text>'
-                   f'</g></a>')
+                   f'<foreignObject x="{cx:.1f}" y="{cy:.1f}" width="{node_w:.1f}" height="{node_h}">'
+                   f'<a xmlns="http://www.w3.org/1999/xhtml" class="hasse-label" href="#el-{escape(x)}" '
+                   f'title="{escape(x)}">{order.html(x)}</a></foreignObject></g>')
     out.append("</svg>")
     return "".join(out)

@@ -4,9 +4,9 @@ elements:
   - id: AQ
     description: Atomic queries A(x).
   - id: ELQ
-    description: Tree-shaped CQs with one answer variable at the root, corresponding to EL concepts.
+    description: Tree-shaped CQs with one answer variable at the root, corresponding to $\mathcal{EL}$ concepts.
   - id: ELIQ
-    description: Like ELQ, but with inverse roles (ELI concepts).
+    description: Like ELQ, but with inverse roles ($\mathcal{ELI}$ concepts).
   - id: fullCQ
     description: CQs in which every variable is an answer variable.
   - id: rootedCQ

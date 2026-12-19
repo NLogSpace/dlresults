@@ -23,26 +23,26 @@ results:
   - params: { L: ALC, Q: CQ }
     claim: in ExpTime
     source: { ref: lutz2008, where: "Thm. 4" }
-    note: Shown for SHQ, which contains ALC.
+    note: Shown for $\mathcal{SHQ}$, which contains $\mathcal{ALC}$.
   - params: { L: ALCI, Q: CQ }
     claim: 2ExpTime-complete
     source: { ref: lutz2008, where: "Thm. 2" }
-    note: 2ExpTime-complete for every DL between ALCI and SHIQ.
+    note: 2ExpTime-complete for every DL between $\mathcal{ALCI}$ and $\mathcal{SHIQ}$.
   # --- DL-Lite ---
   - params: { L: DL-Lite_core, Q: AQ }
     claim: NL-hard
     source: { ref: artale2009, where: "Table 2" }
     note: >
-      KB satisfiability is NLogSpace-hard already for DL-Lite<sub>core</sub>; instance
+      KB satisfiability is NLogSpace-hard already for $\text{DL-Lite}_\mathit{core}$; instance
       checking and KB (un)satisfiability reduce to each other.
   - params: { L: DL-Lite_R, Q: AQ }
     claim: in NL
     source: { ref: artale2009, where: "Thm. 8.2" }
-    note: Shown for KB satisfiability in DL-Lite<sup>H</sup><sub>core</sub>; NL is closed under complement.
+    note: Shown for KB satisfiability in $\text{DL-Lite}^\mathcal{H}_\mathit{core}$; NL is closed under complement.
   - params: { L: DL-Lite_krom, Q: AQ }
     claim: in NL
     source: { ref: artale2009, where: "Thm. 8.2" }
-    note: Shown for KB satisfiability in DL-Lite<sup>H</sup><sub>krom</sub>; NL is closed under complement.
+    note: Shown for KB satisfiability in $\text{DL-Lite}^\mathcal{H}_\mathit{krom}$; NL is closed under complement.
   - params: { L: DL-Lite_horn, Q: AQ }
     claim: P-hard
     source: { ref: artale2009, where: "Table 2" }
@@ -64,8 +64,8 @@ results:
     source: { ref: bienvenu2013, where: "Cor. 4" }
     note: >
       Every class of CQs that is tractable over databases (e.g. acyclic CQs, which include
-      ELIQs) stays tractable over DL-Lite (without role inclusions) and ELH. In contrast,
-      tree-shaped CQs are NP-complete over DL-Lite<sub>R</sub> [Kikot et al. 2011].
+      ELIQs) stays tractable over DL-Lite (without role inclusions) and $\mathcal{ELH}$. In contrast,
+      tree-shaped CQs are NP-complete over $\text{DL-Lite}_\mathcal{R}$ [Kikot et al. 2011].
   # --- EL family and Horn DLs ---
   - params: { L: ELH, Q: ELIQ }
     claim: in P
@@ -77,11 +77,11 @@ results:
   - params: { L: ELI, Q: AQ }
     claim: ExpTime-hard
     source: { ref: baader2005 }
-    note: Subsumption in EL with inverse roles w.r.t. general TBoxes is ExpTime-complete.
+    note: Subsumption in $\mathcal{EL}$ with inverse roles w.r.t. general TBoxes is ExpTime-complete.
   - params: { L: Horn-ALC, Q: AQ }
     claim: ExpTime-hard
     source: { ref: krotzsch2013, where: "Thm. 6.8" }
-    note: Standard reasoning is ExpTime-complete for every DL between Horn-ALC and Horn-SHIQ.
+    note: Standard reasoning is ExpTime-complete for every DL between $\text{Horn-}\mathcal{ALC}$ and $\text{Horn-}\mathcal{SHIQ}$.
   - params: { L: Horn-SHIQ, Q: CQ }
     claim: in ExpTime
     source: { ref: eiter2008 }
@@ -89,37 +89,37 @@ results:
     claim: in ExpTime
     source: { ref: ortiz2011, where: "Thm. 5" }
     note: >
-      Shown for conjunctive 2-way regular path queries; ExpTime-complete. For Horn-SROIQ the
+      Shown for conjunctive 2-way regular path queries; ExpTime-complete. For $\text{Horn-}\mathcal{SROIQ}$ the
       problem is 2ExpTime-complete.
   - params: { L: SHIQ, Q: ELIQ }
     claim: in ExpTime
     source: { ref: tobies2001 }
     note: >
-      KB satisfiability in SHIQ is in ExpTime; an ELIQ rolls up into a concept C, and a ∈ q
+      KB satisfiability in $\mathcal{SHIQ}$ is in ExpTime; an ELIQ rolls up into a concept C, and a ∈ q
       iff the KB with ¬C(a) is unsatisfiable.
   - params: { L: SHOIQ, Q: ELIQ }
     claim: in coNExpTime
     source: { ref: tobies2001 }
-    note: KB satisfiability in SHOIQ is NExpTime-complete; ELIQs roll up as for SHIQ.
+    note: KB satisfiability in $\mathcal{SHOIQ}$ is NExpTime-complete; ELIQs roll up as for $\mathcal{SHIQ}$.
   # --- expressive DLs ---
   - params: { L: ALC, Q: UCQ }
     claim: in ExpTime
     source: { ref: bednarczyk2021, where: "Thm. 2.27" }
-    note: UCQ entailment is ExpTime-complete for every DL between ALC and ALCHb<sub>reg</sub>Q.
+    note: UCQ entailment is ExpTime-complete for every DL between $\mathcal{ALC}$ and $\mathcal{ALCH}b_\mathit{reg}\mathcal{Q}$.
   - params: { L: ALCIO, Q: ELIQ }
     claim: in ExpTime
     source: { ref: glimm2011, where: "Sect. 1" }
     note: >
-      Subsumption in ALCOI is ExpTime-complete; an ELIQ rolls up into an ALCI concept C, and
+      Subsumption in $\mathcal{ALCOI}$ is ExpTime-complete; an ELIQ rolls up into an $\mathcal{ALCI}$ concept C, and
       with nominals the ABox is part of the TBox, so a ∈ q iff {a} ⊑ C is entailed.
   - params: { L: SHIQ, Q: UCQ }
     claim: in 2ExpTime
     source: { ref: calvanese2009 }
-    note: Shown for positive 2-way regular path queries over ZIQ, which contains SHIQ.
+    note: Shown for positive 2-way regular path queries over $\mathcal{ZIQ}$, which contains $\mathcal{SHIQ}$.
   - params: { L: ALCIO, Q: UCQ }
     claim: in 2ExpTime
     source: { ref: calvanese2009 }
-    note: Shown for positive 2-way regular path queries over ZOI, which contains ALCIO.
+    note: Shown for positive 2-way regular path queries over $\mathcal{ZOI}$, which contains $\mathcal{ALCIO}$.
   - params: { L: ALCI, Q: rootedCQ }
     claim: coNExpTime-hard
     source: { ref: lutz2008, where: "Thm. 1" }
@@ -129,16 +129,16 @@ results:
     source: { ref: lutz2008, where: "Sect. 1, result (3)" }
     note: >
       For queries with only simple roles. With transitive roles in the query, rooted CQs are
-      2ExpTime-complete already in ALCI with transitive roles (Thm. 3).
+      2ExpTime-complete already in $\mathcal{ALCI}$ with transitive roles (Thm. 3).
   - params: { L: ALCOIF, Q: AQ }
     claim: coNExpTime-hard
     source: { ref: tobies2000 }
-    note: Subsumption (equivalently, KB unsatisfiability) is coNExpTime-hard already in ALCOIF.
+    note: Subsumption (equivalently, KB unsatisfiability) is coNExpTime-hard already in $\mathcal{ALCOIF}$.
   - params: { L: ALCOIQ, Q: ELIQ }
     claim: in coNExpTime
     source: { ref: tobies2000 }
     note: >
-      KB satisfiability in ALCOIQ is NExpTime-complete (even with binary numbers); an ELIQ
+      KB satisfiability in $\mathcal{ALCOIQ}$ is NExpTime-complete (even with binary numbers); an ELIQ
       rolls up into a concept C, and a ∈ q iff the KB with ¬C(a) is unsatisfiable.
   - params: { L: ALCOIF, Q: CQ }
     claim: coN2ExpTime-hard
@@ -148,5 +148,5 @@ results:
     claim: decidable
     source: { ref: rudolph2010 }
     note: >
-      Via finite-model enumeration, no complexity bound. Also for SHOIQ, provided the query
+      Via finite-model enumeration, no complexity bound. Also for $\mathcal{SHOIQ}$, provided the query
       uses only simple roles.

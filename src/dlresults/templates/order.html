@@ -12,7 +12,7 @@
 
 <figure class="hasse-wrap">
   {{ svg }}
-  <figcaption>Hasse diagram: an edge goes up from <i>a</i> to <i>b</i> when <i>a</i> ⊑ <i>b</i> with nothing in between.{% if is_classes %} Colours are the ones used in result tables.{% endif %}</figcaption>
+  <figcaption>Hasse diagram: an edge goes up from <i>a</i> to <i>b</i> when <i>a</i> ⊑ <i>b</i> with nothing in between. Click an element for details.{% if is_classes %} Colours are the ones used in result tables.{% endif %}</figcaption>
 </figure>
 
 {% if is_classes and order.separations %}
@@ -23,26 +23,28 @@
 </section>
 {% endif %}
 
-<section>
-  <h2>Elements</h2>
-  {% set covers = order.covers() %}
-  <div class="table-wrap">
-  <table class="list glossary">
-    <thead><tr><th>Name</th><th>Description</th><th>Directly below</th><th>Directly above</th></tr></thead>
-    <tbody>
-    {% for el in order.elements.values() %}
-      <tr id="el-{{ el.id }}">
-        <td class="g-name"><strong>{{ el.html | safe }}</strong>
-          {% if el.label %}<div class="muted small">id: <code>{{ el.id }}</code></div>{% endif %}
-          {% if el.aliases %}<div class="muted small">aliases: {% for a in el.aliases %}<code>{{ a }}</code>{{ ", " if not loop.last }}{% endfor %}</div>{% endif %}
-        </td>
-        <td>{{ (el.description or "") | safe }}{% if el.source %}<div class="small">{{ r.source_html(el.source, root) }}</div>{% endif %}</td>
-        <td>{% for a, b in covers if b == el.id %}<a href="#el-{{ a }}">{{ order.html(a) | safe }}</a>{{ ", " if not loop.last }}{% endfor %}</td>
-        <td>{% for a, b in covers if a == el.id %}<a href="#el-{{ b }}">{{ order.html(b) | safe }}</a>{{ ", " if not loop.last }}{% endfor %}</td>
-      </tr>
-    {% endfor %}
-    </tbody>
-  </table>
-  </div>
-</section>
+{% set covers = order.covers() %}
+{% for el in order.elements.values() %}
+<template id="el-{{ el.id }}" data-element>
+  <p class="d-eyebrow">{{ order.name }}</p>
+  <h2 class="d-title">{{ el.html | safe }}</h2>
+  {% if el.description %}<p>{{ el.description | safe }}</p>{% endif %}
+  {% if el.source %}<p class="d-source">Source: {{ r.source_html(el.source, root) }}</p>{% endif %}
+  <dl class="d-facts">
+    {% set below = covers | selectattr(1, "equalto", el.id) | map(attribute=0) | list %}
+    {% set above = covers | selectattr(0, "equalto", el.id) | map(attribute=1) | list %}
+    <dt>Directly below</dt>
+    <dd>{% for a in below %}<a href="#el-{{ a }}">{{ order.html(a) | safe }}</a>{{ ", " if not loop.last }}{% else %}<span class="muted">—</span>{% endfor %}</dd>
+    <dt>Directly above</dt>
+    <dd>{% for b in above %}<a href="#el-{{ b }}">{{ order.html(b) | safe }}</a>{{ ", " if not loop.last }}{% else %}<span class="muted">—</span>{% endfor %}</dd>
+    <dt>Id</dt>
+    <dd><code>{{ el.id }}</code>{% if el.aliases %} <span class="muted small">(aliases: {% for a in el.aliases %}<code>{{ a }}</code>{{ ", " if not loop.last }}{% endfor %})</span>{% endif %}</dd>
+  </dl>
+</template>
+{% endfor %}
+
+<dialog class="cell-dialog" id="el-dialog" aria-labelledby="el-dialog-body">
+  <form method="dialog" class="d-close-form"><button class="d-close" aria-label="Close">×</button></form>
+  <div class="d-body" id="el-dialog-body"></div>
+</dialog>
 {% endblock %}

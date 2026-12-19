@@ -2,12 +2,48 @@
 (function () {
   "use strict";
 
+  // Typeset LaTeX ($...$) in labels, descriptions and notes with KaTeX, if it loaded.
+  function renderMath(el) {
+    if (typeof window.renderMathInElement !== "function") return;
+    window.renderMathInElement(el, {
+      delimiters: [
+        { left: "$", right: "$", display: false },
+        { left: "\\(", right: "\\)", display: false }
+      ],
+      throwOnError: false
+    });
+  }
+  renderMath(document.body);
+
   // Index page: navigate when a problem is selected.
   document.querySelectorAll("select[data-navigate]").forEach(function (sel) {
     sel.addEventListener("change", function () {
       if (sel.value) window.location.href = sel.value;
     });
   });
+
+  // Order pages: clicking an element (in the Hasse diagram or a popup) shows its details.
+  var elDialog = document.getElementById("el-dialog");
+  if (elDialog && typeof elDialog.showModal === "function") {
+    var elBody = elDialog.querySelector(".d-body");
+    var showElement = function (hash) {
+      var tpl = hash && hash.indexOf("#el-") === 0 && document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (!tpl || !tpl.hasAttribute("data-element")) return false;
+      elBody.replaceChildren(tpl.content.cloneNode(true));
+      renderMath(elBody);
+      if (!elDialog.open) elDialog.showModal();
+      elDialog.scrollTop = 0;
+      return true;
+    };
+    document.addEventListener("click", function (ev) {
+      var a = ev.target.closest('a[href^="#el-"]');
+      if (a && showElement(a.getAttribute("href"))) ev.preventDefault();
+    });
+    elDialog.addEventListener("click", function (ev) {
+      if (ev.target === elDialog) elDialog.close();
+    });
+    showElement(location.hash);
+  }
 
   var section = document.querySelector("[data-results]");
   if (!section) return;
@@ -62,6 +98,7 @@
     var tpl = document.getElementById("cell-" + btn.dataset.cell);
     if (!tpl) return;
     body.replaceChildren(tpl.content.cloneNode(true));
+    renderMath(body);
     dialog.showModal();
     dialog.scrollTop = 0;
   });

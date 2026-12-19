@@ -9,7 +9,7 @@ results:
     claim: ExpTime-complete
     source: { ref: schild1991 }
     note: >
-      Via the correspondence with PDL. (Without TBoxes, concept satisfiability in ALC is
+      Via the correspondence with PDL. (Without TBoxes, concept satisfiability in $\mathcal{ALC}$ is
       PSpace-complete [Schmidt-Schauß & Smolka 1991].)
   - params: { L: ELI }
     claim: trivial
