@@ -1,6 +1,0 @@
-Query-by-example|DL,True,QL,False|Given an L-TBox and positive and negative examples of data, is there a Q-query that returns all positive but none of the negative examples?
-ELI,CQ|undecidable|Sabellek, Jung, Basulto
-without ontology,CQ|coNExpTime-complete|???
-Horn-ALC,CQ|coNExpTime-complete|Sabellek, Jung, Basulto
-Horn-ALC,UCQ|ExpTime-complete|Sabellek, Jung, Basulto
-Horn-ALCI,UCQ|ExpTime-complete|Sabellek, Jung, Basulto

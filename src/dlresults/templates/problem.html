@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% block title %}{{ problem.name }} · {{ site.title }}{% endblock %}
+{% block main_class %}problem-page{% endblock %}
+
+{% macro value(param, v) %}<span class="val">{{ param.kind.html(v) | safe }}</span>{% endmacro %}
+
+{% macro cell_td(i, j, col_empty) %}
+{% set c = cells[i] %}
+<td data-col="{{ j }}" class="{% if col_empty %}empty {% endif %}cell st-{{ c.status }}{% if c.issues %} has-issue{% endif %}" {% if r.cell_style(c) %}style="{{ r.cell_style(c) }}"{% endif %}>
+  <button type="button" class="cell-btn" data-cell="{{ i }}" aria-label="{{ fmt_tuple(c.tuple) }}: {{ c.summary | join(', ') if c.summary else 'open' }}">
+    {% if c.status == "complete" %}
+      <span class="cls">{{ c.uppers[0].cls }}</span><span class="qual">complete</span>
+    {% elif c.status == "undecidable" %}
+      <span class="cls">undecidable</span>
+    {% elif c.status == "bounds" %}
+      {% for b in c.lowers %}<span class="bnd">{{ b.text }}</span>{% endfor %}
+      {% for b in c.uppers %}<span class="bnd">{{ b.text }}</span>{% endfor %}
+    {% else %}
+      <span class="open" aria-hidden="true">·</span>
+    {% endif %}
+    <span class="markers">
+      {%- if c.has_original %}<span class="mk mk-orig" title="Original result at this entry">●</span>{% endif -%}
+      {%- if c.unsourced and c.status != "open" %}<span class="mk mk-unsourced" title="Rests on unsourced results">?</span>{% endif -%}
+      {%- if c.issues %}<span class="mk mk-issue" title="Data issue">⚠</span>{% endif -%}
+    </span>
+  </button>
+</td>
+{% endmacro %}
+
+{% block content %}
+<nav class="crumbs"><a href="../index.html">Problems</a> <span aria-hidden="true">›</span> {{ problem.name }}</nav>
+<header class="problem-head">
+  <h1>{{ problem.name }}</h1>
+  <div class="problem-desc">{{ problem.description | safe }}</div>
+  <dl class="params">
+    {% for q in problem.parameters %}
+    <div class="param">
+      <dt><var>{{ q.name }}</var></dt>
+      <dd><a href="../orders/{{ q.kind.id }}.html">{{ q.kind.name }}</a>
+        <span class="dir dir-{{ q.direction }}" title="{% if q.direction == 'monotone' %}Larger values are at least as hard: upper bounds go down, lower bounds go up.{% elif q.direction == 'antitone' %}Larger values are at most as hard: upper bounds go up, lower bounds go down.{% else %}Results are not transferred between values.{% endif %}">
+          {% if q.direction == "monotone" %}monotone ↗{% elif q.direction == "antitone" %}antitone ↘{% else %}no transfer{% endif %}
+        </span></dd>
+    </div>
+    {% endfor %}
+  </dl>
+</header>
+
+<section class="results-section" data-results>
+  <div class="toolbar">
+    {% for q in extras %}
+    {% set k = loop.index0 %}
+    <label class="ctl">
+      <span><var>{{ q.name }}</var></span>
+      <select data-extra="{{ k }}">
+        {% for v in q.values %}<option value="{{ v }}">{{ v }}</option>{% endfor %}
+      </select>
+    </label>
+    {% endfor %}
+    {% if problem.parameters | length >= 2 %}
+    <button type="button" class="ctl btn" data-transpose aria-pressed="false">⇄ Transpose</button>
+    {% endif %}
+    <label class="ctl check"><input type="checkbox" data-hide-empty> Hide empty rows &amp; columns</label>
+  </div>
+
+  {% for t in tables %}
+  <div class="table-wrap" data-table data-extra="{{ t.extra }}" data-orient="{{ t.orient }}" {% if not t.default %}hidden{% endif %}>
+    <table class="results">
+      <thead>
+        <tr>
+          <th class="corner" scope="col">
+            {% if t.cols %}<span class="corner-col"><var>{{ t.cols.name }}</var> →</span><span class="corner-row"><var>{{ t.rows.name }}</var> ↓</span>
+            {% else %}<var>{{ t.rows.name }}</var>{% endif %}
+          </th>
+          {% if t.cols %}
+            {% for v in t.cols.values %}<th scope="col" class="{% if t.col_empty[loop.index0] %}empty{% endif %}" data-col="{{ loop.index0 }}">{{ value(t.cols, v) }}</th>{% endfor %}
+          {% else %}
+            <th scope="col">Complexity</th>
+          {% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for line in t.grid %}
+        {% set ri = loop.index0 %}
+        <tr class="{% if t.row_empty[ri] %}empty{% endif %}">
+          <th scope="row">{{ value(t.rows, t.rows.values[ri]) }}</th>
+          {% for i in line %}{{ cell_td(i, loop.index0, t.cols and t.col_empty[loop.index0]) }}{% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endfor %}
+
+  <div class="legend" aria-label="Legend">
+    <div class="legend-scale">
+      {% for c in legend %}<span class="sw" style="--h:{{ r.class_hue(c) }}">{{ c }}</span>{% endfor %}
+      {% if has_undecidable %}<span class="sw sw-undec">undecidable</span>{% endif %}
+    </div>
+    <div class="legend-keys">
+      <span><span class="key key-solid"></span>complete</span>
+      <span><span class="key key-striped"></span>bounds only (colour: best lower bound)</span>
+      <span><span class="mk mk-orig">●</span> original result</span>
+      <span><span class="mk mk-unsourced">?</span> unsourced</span>
+      <span><span class="mk mk-issue">⚠</span> data issue</span>
+      <span class="hint">Click a cell for sources and derivation.</span>
+    </div>
+  </div>
+</section>
+
+{% if issues %}
+<section class="issues">
+  <h2>Data issues</h2>
+  <ul>
+    {% for i in issues %}
+    <li class="issue sev-{{ i.severity }}">
+      <span class="badge">{{ "contradiction" if i.kind == "contradiction" else "collapse?" }}</span>
+      {{ i.message }} — from
+      {% for res in i.results %}<a href="#{{ res.id }}">{{ res.id }}</a>{{ ", " if not loop.last }}{% endfor %};
+      affects {{ i.tuples | length }} entr{{ "y" if i.tuples | length == 1 else "ies" }}.
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="originals">
+  <h2>Original results</h2>
+  {% if problem.results %}
+  <div class="table-wrap">
+    <table class="list">
+      <thead><tr><th>#</th>{% for q in problem.parameters %}<th><var>{{ q.name }}</var></th>{% endfor %}<th>Result</th><th>Source</th></tr></thead>
+      <tbody>
+        {% for res in problem.results %}
+        <tr id="{{ res.id }}">
+          <td class="num">{{ res.index + 1 }}</td>
+          {% for q in problem.parameters %}<td>{{ value(q, res.params[loop.index0]) }}</td>{% endfor %}
+          <td class="claim">{{ res.claim }}{% if res.note %}<div class="note">{{ res.note }}</div>{% endif %}</td>
+          <td>{{ r.source_html(res.source, root) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted">No results entered yet.</p>
+  {% endif %}
+  {% if notes %}
+  <details class="notes">
+    <summary>Curation notes ({{ notes | length }})</summary>
+    <ul>{% for i in notes %}<li class="sev-{{ i.severity }}"><span class="badge">{{ i.kind }}</span> {{ i.message }}</li>{% endfor %}</ul>
+  </details>
+  {% endif %}
+</section>
+
+{# Cell details, shown in a dialog by app.js #}
+{% for c in cells %}
+<template id="cell-{{ loop.index0 }}">
+  <p class="d-eyebrow">{{ problem.name }}</p>
+  <h2 class="d-title">
+    {% for q in problem.parameters %}<span class="d-param"><var>{{ q.name }}</var> = {{ value(q, c.tuple[loop.index0]) }}</span>{% endfor %}
+  </h2>
+  <p class="d-summary st-{{ c.status }}" {% if r.cell_style(c) %}style="{{ r.cell_style(c) }}"{% endif %}>
+    {{ c.summary | join(", ") if c.summary else "No results known (open)." }}
+  </p>
+  {% for title, bounds in [("Lower bounds", c.lowers), ("Upper bounds", c.uppers)] %}
+  {% if bounds %}
+  <h3>{{ title }}</h3>
+  {% for b in bounds %}
+  <div class="d-bound">
+    <p class="d-bound-text">{{ b.text }}</p>
+    <ul class="d-supports">
+      {% for s in b.supports %}
+      <li>
+        {% if s.exact %}
+          <span class="tag tag-orig">original</span>
+          <a href="#{{ s.result.id }}" data-close>{{ s.result.id }}</a>: {{ s.result.claim }}
+        {% else %}
+          <span class="tag">derived</span>
+          from <a href="#{{ s.result.id }}" data-close>{{ s.result.id }}</a>
+          {{ fmt_tuple(s.result.params) }}: {{ s.result.claim }},
+          since {% for st in s.steps %}{{ r.step_html(st) }}{{ ", " if not loop.last }}{% endfor %}
+        {% endif %}
+        <div class="d-source">{{ r.source_html(s.result.source, root) }}</div>
+        {% if s.result.note %}<div class="note">{{ s.result.note }}</div>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endfor %}
+  {% endif %}
+  {% endfor %}
+  {% if c.issues %}
+  <h3>Data issues</h3>
+  <ul class="d-issues">{% for i in c.issues %}<li class="sev-{{ i.severity }}">{{ i.message }}</li>{% endfor %}</ul>
+  {% endif %}
+</template>
+{% endfor %}
+
+<dialog class="cell-dialog" id="cell-dialog" aria-labelledby="cell-dialog-title">
+  <form method="dialog" class="d-close-form"><button class="d-close" aria-label="Close">×</button></form>
+  <div class="d-body" id="cell-dialog-title"></div>
+</dialog>
+{% endblock %}

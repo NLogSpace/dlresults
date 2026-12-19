@@ -1,3 +1,0 @@
-Query-by-example with signature|DL,True,QL,False|Given an L-TBox and positive and negative examples of data, and a signature Sigma, is there a Q-query using symbols from Sigma that returns all positive but none of the negative examples?
-EL,ELQ|ExpTime-complete|Maurice
-ELI,ELIQ|undecidable|Learning Description Logic Concepts:When can Positive and Negative Examples be Separated?

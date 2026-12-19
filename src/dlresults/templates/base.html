@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ site.title }}{% endblock %}</title>
+<meta name="description" content="{{ site.tagline }}">
+<link rel="stylesheet" href="{{ root }}static/style.css">
+<script src="{{ root }}static/app.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="{{ root }}index.html">
+      <span class="brand-mark" aria-hidden="true">⊑</span>
+      <span class="brand-text">{{ site.title }}</span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="{{ root }}index.html" {% if page == "index.html" or page.startswith("problems/") %}aria-current="page"{% endif %}>Problems</a>
+      {% for o in nav_orders %}
+      <a href="{{ root }}orders/{{ o.id }}.html" {% if page == "orders/" ~ o.id ~ ".html" %}aria-current="page"{% endif %}>{{ o.name }}</a>
+      {% endfor %}
+      <a href="{{ root }}references.html" {% if page == "references.html" %}aria-current="page"{% endif %}>References</a>
+      <a href="{{ root }}about.html" {% if page == "about.html" %}aria-current="page"{% endif %}>About</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap {% block main_class %}{% endblock %}">
+{% block content %}{% endblock %}
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <p>{{ site.title }} · {{ db.problems | length }} problems ·
+      {{ db.problems | map(attribute="results") | map("length") | sum }} original results ·
+      <a href="{{ root }}about.html">How results are inferred</a>
+      {% if site.repository %} · <a href="{{ site.repository }}">Contribute</a>{% endif %}</p>
+  </div>
+</footer>
+</body>
+</html>

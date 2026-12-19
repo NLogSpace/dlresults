@@ -28,6 +28,7 @@ data/
   problems/
     <problem-id>.yaml         # problem definition + its original results
   references.bib
+  site.yaml                   # optional: title, tagline, intro, repository URL
 ```
 
 ### 2.1 Orders (partially ordered sets)
@@ -170,7 +171,8 @@ These are used to pick the *best* bounds and are not stored.
 
 For each tuple collect all upper and lower bounds that transfer to it.
 
-- **Best upper bounds** are the ⊑-minimal upper bound classes.
+- **Best upper bounds** are the ⊑-minimal upper bound classes. Best bounds are listed
+  in the order of a linear extension of the class order (§5.3).
 - **Best lower bounds**: `undecidable` if present, otherwise the ⊑-maximal
   lower bound classes.
 - **Status**:
@@ -227,7 +229,7 @@ or `file://`). No external fonts, scripts or trackers.
 
 ### 5.1 Pages
 
-- **Index** (`index.html`): intro, a problem selector at the top, and problem
+- **Index** (`index.html`): title, tagline and intro from `site.yaml`, a problem selector at the top, and problem
   cards grouped by tag, each with its description and number of original
   results.
 - **Problem** (`problems/<id>.html`):
@@ -236,7 +238,8 @@ or `file://`). No external fonts, scripts or trackers.
   - a legend for the colour scale and markers;
   - "Data issues" (if any);
   - all original results with their sources.
-- **Order glossaries** (`orders/<id>.html`), one per order: a Hasse diagram
+- **Order glossaries** (`orders/<id>.html`), one per order (in the navigation: parameter
+  kinds by number of problems using them, then the complexity classes): a Hasse diagram
   (generated inline SVG) and a list of elements with labels, descriptions,
   aliases and sources.
 - **References** (`references.html`): bibliography; each entry links to the

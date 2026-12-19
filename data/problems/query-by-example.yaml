@@ -1,0 +1,24 @@
+id: query-by-example
+name: Query-by-example
+description: >
+  Given an <i>L</i>-TBox and positive and negative examples of data, is there a
+  <i>Q</i>-query that returns all positive but none of the negative examples?
+tags: [Query by example]
+parameters:
+  - { name: L, kind: logic, direction: monotone }
+  - { name: Q, kind: query_language, direction: none }
+results:
+  - params: { L: ELI, Q: CQ }
+    claim: undecidable
+    source: { text: "Sabellek, Jung, Basulto" }
+  - params: { L: none, Q: CQ }
+    claim: coNExpTime-complete
+  - params: { L: Horn-ALC, Q: CQ }
+    claim: coNExpTime-complete
+    source: { text: "Sabellek, Jung, Basulto" }
+  - params: { L: Horn-ALC, Q: UCQ }
+    claim: ExpTime-complete
+    source: { text: "Sabellek, Jung, Basulto" }
+  - params: { L: Horn-ALCI, Q: UCQ }
+    claim: ExpTime-complete
+    source: { text: "Sabellek, Jung, Basulto" }

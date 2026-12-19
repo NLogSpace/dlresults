@@ -1,0 +1,51 @@
+# Seed data to demonstrate the site. These are well-known results, but the
+# entries and citations should be checked (and theorem numbers added) before
+# publishing.
+id: omq-answering
+name: Ontology-mediated query answering
+description: >
+  Given an <i>L</i>-ontology <i>O</i>, a <i>Q</i>-query <i>q</i>, an ABox <i>A</i> and a
+  tuple <i>a</i> of individuals, is <i>a</i> a certain answer to <i>q</i> over <i>A</i>
+  under <i>O</i>? Complexity is measured either in the size of the whole input
+  (combined) or of the ABox only (data).
+tags: [Query answering]
+parameters:
+  - { name: L, kind: logic, direction: monotone }
+  - { name: Q, kind: query_language, direction: monotone, values: [AQ, ELIQ, CQ, UCQ] }
+  - { name: measure, kind: complexity_measure, direction: monotone }
+results:
+  # combined complexity
+  - params: { L: none, Q: CQ, measure: combined }
+    claim: NP-complete
+    source: { ref: chandra1977 }
+  - params: { L: EL, Q: AQ, measure: combined }
+    claim: P-complete
+    source: { ref: baader2005 }
+  - params: { L: ALC, Q: AQ, measure: combined }
+    claim: ExpTime-complete
+    source: { ref: schild1991 }
+  - params: { L: ALC, Q: CQ, measure: combined }
+    claim: in ExpTime
+    source: { ref: lutz2008 }
+    note: Shown for SHQ, which contains ALC.
+  - params: { L: ALCI, Q: CQ, measure: combined }
+    claim: 2ExpTime-complete
+    source: { ref: lutz2008 }
+  # data complexity
+  - params: { L: none, Q: UCQ, measure: data }
+    claim: in AC0
+  - params: { L: EL, Q: AQ, measure: data }
+    claim: P-hard
+    source: { ref: calvanese2006 }
+  - params: { L: Horn-ALCI, Q: CQ, measure: data }
+    claim: in P
+    source: { ref: eiter2008 }
+    note: Shown for Horn-SHIQ.
+  - params: { L: ALC, Q: AQ, measure: data }
+    claim: coNP-hard
+    source: { ref: schaerf1993 }
+    note: Hardness already holds for ALE.
+  - params: { L: ALCI, Q: UCQ, measure: data }
+    claim: in coNP
+    source: { ref: ortiz2008 }
+    note: Shown for positive existential queries over SHIQ.

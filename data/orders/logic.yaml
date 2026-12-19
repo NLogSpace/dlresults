@@ -1,0 +1,34 @@
+name: Description logics
+description: Ontology languages, ordered by syntactic containment.
+elements:
+  - id: none
+    label: "no ontology"
+    description: The empty ontology; the problem without any background knowledge.
+  - id: EL
+    description: Conjunction, existential restriction, ⊤.
+  - id: ELH
+    description: EL with role inclusions.
+  - id: ELI
+    description: EL with inverse roles.
+  - id: ELHI
+    description: EL with role inclusions and inverse roles.
+  - id: Horn-ALC
+    description: The Horn fragment of ALC.
+  - id: Horn-ALCI
+    description: The Horn fragment of ALCI.
+  - id: ALC
+    description: Boolean operators, existential and universal restriction.
+  - id: ALCI
+    description: ALC with inverse roles.
+  - id: ALCIO
+    description: ALCI with nominals.
+  - id: ALCOIF
+    description: ALCIO with functional roles.
+  - id: ALCOIQ
+    description: ALCIO with qualified number restrictions.
+inclusions:
+  - [none, EL, ELI, ELHI]
+  - [EL, ELH, ELHI]
+  - [EL, Horn-ALC, ALC, ALCI, ALCIO, ALCOIF, ALCOIQ]
+  - [ELI, Horn-ALCI, ALCI]
+  - [Horn-ALC, Horn-ALCI]

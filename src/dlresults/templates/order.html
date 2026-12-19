@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ order.name }} · {{ site.title }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <h1>{{ order.name }}</h1>
+  {% if order.description %}<p class="lede">{{ order.description | safe }}</p>{% endif %}
+  {% if usage %}
+  <p class="muted">Used as a parameter in:
+    {% for p in usage %}<a href="../problems/{{ p.id }}.html">{{ p.name }}</a>{{ ", " if not loop.last }}{% endfor %}.</p>
+  {% endif %}
+</header>
+
+<figure class="hasse-wrap">
+  {{ svg }}
+  <figcaption>Hasse diagram: an edge goes up from <i>a</i> to <i>b</i> when <i>a</i> ⊑ <i>b</i> with nothing in between.{% if is_classes %} Colours are the ones used in result tables.{% endif %}</figcaption>
+</figure>
+
+{% if is_classes and order.separations %}
+<section>
+  <h2>Known separations</h2>
+  <p class="muted">Used to detect contradictory results.</p>
+  <ul class="seps">{% for a, b in order.separations %}<li>{{ a }} ⊊ {{ b }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+
+<section>
+  <h2>Elements</h2>
+  {% set covers = order.covers() %}
+  <div class="table-wrap">
+  <table class="list glossary">
+    <thead><tr><th>Name</th><th>Description</th><th>Directly below</th><th>Directly above</th></tr></thead>
+    <tbody>
+    {% for el in order.elements.values() %}
+      <tr id="el-{{ el.id }}">
+        <td class="g-name"><strong>{{ el.html | safe }}</strong>
+          {% if el.label %}<div class="muted small">id: <code>{{ el.id }}</code></div>{% endif %}
+          {% if el.aliases %}<div class="muted small">aliases: {% for a in el.aliases %}<code>{{ a }}</code>{{ ", " if not loop.last }}{% endfor %}</div>{% endif %}
+        </td>
+        <td>{{ (el.description or "") | safe }}{% if el.source %}<div class="small">{{ r.source_html(el.source, root) }}</div>{% endif %}</td>
+        <td>{% for a, b in covers if b == el.id %}<a href="#el-{{ a }}">{{ order.html(a) | safe }}</a>{{ ", " if not loop.last }}{% endfor %}</td>
+        <td>{% for a, b in covers if a == el.id %}<a href="#el-{{ b }}">{{ order.html(b) | safe }}</a>{{ ", " if not loop.last }}{% endfor %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}

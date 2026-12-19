@@ -1,0 +1,26 @@
+name: Query languages
+description: Query languages, ordered by containment.
+elements:
+  - id: AQ
+    description: Atomic queries A(x).
+  - id: ELQ
+    description: Tree-shaped CQs with one answer variable at the root, corresponding to EL concepts.
+  - id: ELIQ
+    description: Like ELQ, but with inverse roles (ELI concepts).
+  - id: fullCQ
+    description: CQs in which every variable is an answer variable.
+  - id: rootedCQ
+    description: CQs in which every variable is connected to an answer variable.
+  - id: CQ
+    description: Conjunctive queries.
+  - id: UCQ
+    description: Unions of conjunctive queries.
+  - id: linDatalog
+    label: linear Datalog
+    aliases: [linear Datalog]
+    description: Datalog programs with at most one IDB atom in each rule body.
+  - id: Datalog
+    description: Datalog programs.
+inclusions:
+  - [AQ, ELQ, ELIQ, rootedCQ, CQ, UCQ, linDatalog, Datalog]
+  - [AQ, fullCQ, rootedCQ]

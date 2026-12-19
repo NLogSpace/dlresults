@@ -1,0 +1,37 @@
+name: Complexity classes
+description: Complexity classes, ordered by known inclusion.
+elements:
+  - id: AC0
+  - id: LogSpace
+    aliases: [L, LOGSPACE]
+  - id: NL
+    aliases: [NLogSpace]
+  - id: P
+    aliases: [PTime, PTIME]
+  - id: NP
+  - id: coNP
+  - id: PSpace
+    aliases: [PSPACE]
+  - id: ExpTime
+    aliases: [EXPTIME, EXP]
+  - id: NExpTime
+    aliases: [NEXPTIME, NEXP]
+  - id: coNExpTime
+    aliases: [coNEXPTIME, coNEXP]
+  - id: ExpSpace
+    aliases: [EXPSPACE]
+  - id: 2ExpTime
+    aliases: [2EXPTIME, 2EXP]
+inclusions:
+  - [AC0, LogSpace, NL, P, NP, PSpace, ExpTime, NExpTime, ExpSpace, 2ExpTime]
+  - [P, coNP, PSpace]
+  - [ExpTime, coNExpTime, ExpSpace]
+separations:
+  - [AC0, LogSpace]
+  - [LogSpace, PSpace]
+  - [NL, PSpace]
+  - [P, ExpTime]
+  - [NP, NExpTime]
+  - [coNP, coNExpTime]
+  - [PSpace, ExpSpace]
+  - [ExpTime, 2ExpTime]

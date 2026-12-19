@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}References · {{ site.title }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <h1>References</h1>
+  <p class="lede">All cited works, with the results that cite them.</p>
+</header>
+{% if refs %}
+<ol class="refs">
+  {% for e, citing, defining in refs %}
+  <li id="ref-{{ e.key }}">
+    <p class="ref-cite">{{ e.html() | safe }}
+      {% if e.url %}<a class="ref-link" href="{{ e.url }}">{{ "DOI" if e.get("doi") else "link" }}</a>{% endif %}</p>
+    {% if citing or defining %}
+    <p class="ref-uses">
+      {% for p, res in citing %}
+      <a href="problems/{{ p.id }}.html#{{ res.id }}">{{ p.name }}, {{ res.params | join(", ") }}: {{ res.claim }}</a>{% if res.source.where %} ({{ res.source.where }}){% endif %}{{ " · " if not loop.last or defining }}
+      {% endfor %}
+      {% for o, el in defining %}<a href="orders/{{ o.id }}.html#el-{{ el }}">definition of {{ el }}</a>{{ " · " if not loop.last }}{% endfor %}
+    </p>
+    {% else %}
+    <p class="ref-uses muted">Not cited by any result.</p>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ol>
+{% else %}
+<p class="muted">No references yet.</p>
+{% endif %}
+{% endblock %}

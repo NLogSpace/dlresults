@@ -1,0 +1,13 @@
+id: tbox-satisfiability
+name: TBox satisfiability
+description: Given an <i>L</i>-TBox, is it satisfiable?
+tags: [Satisfiability]
+parameters:
+  - { name: L, kind: logic, direction: monotone }
+results:
+  - params: { L: ALC }
+    claim: PSpace-complete
+    source: { ref: schmidtschauss1991 }
+  - params: { L: ELI }
+    claim: trivial
+    source: { text: "Every ELI-TBox is satisfiable." }

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}About · {{ site.title }}{% endblock %}
+{% block content %}
+<article class="prose">
+<h1>About</h1>
+<p>This site collects complexity results for reasoning problems in description logics.
+Each result is entered once, with a source. Further results are <em>inferred</em>
+from inclusions between logics, query languages and complexity classes.
+It currently holds {{ n_results }} original results.</p>
+
+<h2>How results are inferred</h2>
+<p>Logics, query languages and the other parameter kinds are partially ordered by
+containment, written <i>a</i> ⊑ <i>b</i> (see the Hasse diagrams in the navigation).
+Each parameter of a problem has a <em>direction</em>:</p>
+<ul>
+  <li><strong>monotone</strong>: larger values are at least as hard. If OMQ answering
+    for (ALC, UCQ) is in coNP, it is also in coNP for (EL, UCQ), (ALC, CQ) and (EL, CQ).
+    Lower bounds go the other way: hardness for (EL, CQ) gives hardness for (ALC, UCQ).</li>
+  <li><strong>antitone</strong>: larger values are at most as hard; transfer is reversed.</li>
+  <li><strong>no transfer</strong>: results only hold for the exact value.</li>
+</ul>
+<p>Complexity classes are ordered by known inclusion. An upper bound "in C" also gives
+"in D" for every D ⊒ C, and "C-hard" gives "D-hard" for every D ⊑ C. For each entry the
+table shows the <em>best</em> known bounds: the smallest upper bounds and the largest
+lower bounds. An entry is <em>C-complete</em> when C is both its single best upper bound
+and a best lower bound.</p>
+<p>Clicking an entry shows where each bound comes from: either an original result at that
+entry, or the original results it was derived from, with the inclusions used.</p>
+
+<h2>Consistency checks</h2>
+<p>If an entry gets a lower bound L and an upper bound U with L ⋢ U, the data claims something
+unexpected. If a known separation (such as P ⊊ ExpTime) rules this out, or if the entry is
+undecidable but has an upper bound, it is a <strong>contradiction</strong>. Otherwise the
+data would imply a collapse of complexity classes, and it is flagged as a warning.
+Both are shown on the affected entries and in the "Data issues" section of the problem page.</p>
+
+<h2>Contributing</h2>
+<p>All data lives in plain text files: YAML files for the orders and problems, and a BibTeX
+file for references. To add a result, add an entry like this to the problem's file:</p>
+<pre><code>- params: { L: ALC, Q: UCQ }
+  claim: coNP-complete
+  source: { ref: someKey2008, where: "Thm. 3" }</code></pre>
+<p>and the BibTeX entry (e.g. from DBLP) to <code>references.bib</code>.
+{% if site.repository %}Changes are welcome as pull requests to <a href="{{ site.repository }}">the repository</a>.{% endif %}</p>
+</article>
+{% endblock %}

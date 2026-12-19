@@ -1,3 +1,0 @@
-TBox satisfiability|DL,True|Given an L-TBox, is it satisfiable?
-ALC|PSpace-complete|M. Schmidt-Schauß and G. Smolka.  Attributive concept descriptions with complements.AI, 48(1):1–26, 1991.
-ELI|trivial|Every ELI-TBox is satisfiable.

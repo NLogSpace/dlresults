@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>{{ site.title }}</h1>
+  <p class="lede">{{ site.tagline }}</p>
+  {% if site.intro %}<p class="intro">{{ site.intro | safe }}</p>{% endif %}
+  <form class="problem-picker" action="#" onsubmit="return false">
+    <label for="problem-select">Choose a problem</label>
+    <div class="picker-row">
+      <select id="problem-select" data-navigate>
+        <option value="">Select a problem…</option>
+        {% for tag, problems in groups %}
+        <optgroup label="{{ tag }}">
+          {% for p in problems %}
+          <option value="problems/{{ p.id }}.html">{{ p.name }}</option>
+          {% endfor %}
+        </optgroup>
+        {% endfor %}
+      </select>
+    </div>
+  </form>
+</section>
+
+{% for tag, problems in groups %}
+<section class="problem-group">
+  <h2>{{ tag }}</h2>
+  <div class="cards">
+    {% for p in problems %}
+    <a class="card" href="problems/{{ p.id }}.html">
+      <h3>{{ p.name }}</h3>
+      <div class="card-desc">{{ p.description | safe }}</div>
+      <p class="card-meta">
+        {% for q in p.parameters %}<span class="chip">{{ q.name }}: {{ q.kind.name }}</span>{% endfor %}
+        <span class="count">{{ p.results | length }} original result{{ "" if p.results | length == 1 else "s" }}</span>
+      </p>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,17 @@
+id: query-by-example-signature
+name: Query-by-example with signature
+description: >
+  Given an <i>L</i>-TBox, positive and negative examples of data, and a signature Σ,
+  is there a <i>Q</i>-query using only symbols from Σ that returns all positive but
+  none of the negative examples?
+tags: [Query by example]
+parameters:
+  - { name: L, kind: logic, direction: monotone }
+  - { name: Q, kind: query_language, direction: none }
+results:
+  - params: { L: EL, Q: ELQ }
+    claim: ExpTime-complete
+    source: { text: "Maurice" }
+  - params: { L: ELI, Q: ELIQ }
+    claim: undecidable
+    source: { text: "Learning Description Logic Concepts: When can Positive and Negative Examples be Separated?" }
