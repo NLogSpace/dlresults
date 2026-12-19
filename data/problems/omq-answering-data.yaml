@@ -19,15 +19,35 @@ results:
     claim: P-hard
     source: { ref: calvanese2006, where: "Thm. 7" }
     note: Already for TBoxes with A1 ⊓ A2 ⊑ A and ∃P.A1 ⊑ A2.
-  - params: { L: Horn-ALCI, Q: CQ }
+  - params: { L: Horn-SHIQ, Q: CQ }
     claim: in P
     source: { ref: eiter2008 }
-    note: Shown for Horn-SHIQ.
+  - params: { L: Horn-SHOIQ, Q: CQ }
+    claim: in P
+    source: { ref: ortiz2011, where: "Thm. 5" }
+    note: Shown for conjunctive 2-way regular path queries, also for Horn-SROIQ.
   - params: { L: ALC, Q: AQ }
     claim: coNP-hard
     source: { ref: schaerf1993 }
     note: Hardness already holds for ALE.
-  - params: { L: ALCI, Q: UCQ }
+  - params: { L: SHIQ, Q: UCQ }
     claim: in coNP
     source: { ref: ortiz2008 }
-    note: Shown for positive existential queries over SHIQ.
+    note: Shown for positive existential queries without transitive roles over SHIQ.
+  - params: { L: ALCIO, Q: UCQ }
+    claim: in coNP
+    source: { ref: ortiz2008 }
+    note: Shown for positive existential queries without transitive roles over SHOI (and SHOQ).
+  - params: { L: DL-Lite_H_horn, Q: UCQ }
+    claim: in AC0
+    source: { ref: artale2009, where: "Thm. 7.1" }
+    note: For positive existential queries; via first-order rewriting.
+  - params: { L: DL-Lite_bool, Q: AQ }
+    claim: in AC0
+    source: { ref: artale2009, where: "Cor. 6.2, Table 2" }
+  - params: { L: DL-Lite_krom, Q: UCQ }
+    claim: coNP-hard
+    source: { ref: artale2009, where: "Table 2" }
+    note: >
+      For positive existential queries; follows from Schaerf's proof for ALE. So disjunction
+      (Krom) already destroys first-order rewritability.

@@ -4,6 +4,31 @@ elements:
   - id: none
     label: "no ontology"
     description: The empty ontology; the problem without any background knowledge.
+  - id: DL-Lite_core
+    label: "DL-Lite<sub>core</sub>"
+    description: Inclusions B1 ⊑ B2 and B1 ⊑ ¬B2 between basic concepts B ::= A | ∃R | ∃R⁻.
+    source: { ref: artale2009 }
+  - id: DL-Lite_R
+    label: "DL-Lite<sub>R</sub>"
+    aliases: [DL-Lite_H_core]
+    description: DL-Lite<sub>core</sub> with role inclusions (DL-Lite<sup>H</sup><sub>core</sub>); the basis of OWL 2 QL.
+    source: { ref: calvanese2007 }
+  - id: DL-Lite_horn
+    label: "DL-Lite<sub>horn</sub>"
+    description: DL-Lite<sub>core</sub> with conjunctions of basic concepts on the left-hand side.
+    source: { ref: artale2009 }
+  - id: DL-Lite_H_horn
+    label: "DL-Lite<sup>H</sup><sub>horn</sub>"
+    description: DL-Lite<sub>horn</sub> with role inclusions.
+    source: { ref: artale2009 }
+  - id: DL-Lite_krom
+    label: "DL-Lite<sub>krom</sub>"
+    description: DL-Lite<sub>core</sub> with binary clauses over basic concepts (e.g. ¬B1 ⊑ B2).
+    source: { ref: artale2009 }
+  - id: DL-Lite_bool
+    label: "DL-Lite<sub>bool</sub>"
+    description: DL-Lite with arbitrary Boolean combinations of basic concepts.
+    source: { ref: artale2009 }
   - id: EL
     description: Conjunction, existential restriction, ⊤.
   - id: ELH
@@ -26,9 +51,24 @@ elements:
     description: ALCIO with functional roles.
   - id: ALCOIQ
     description: ALCIO with qualified number restrictions.
+  - id: Horn-SHIQ
+    description: The Horn fragment of SHIQ.
+  - id: Horn-SHOIQ
+    description: The Horn fragment of SHOIQ.
+  - id: SHIQ
+    description: ALCI with transitive roles, role inclusions and qualified number restrictions (on simple roles).
+  - id: SHOIQ
+    description: SHIQ with nominals; the basis of OWL DL.
 inclusions:
   - [none, EL, ELI, ELHI]
   - [EL, ELH, ELHI]
   - [EL, Horn-ALC, ALC, ALCI, ALCIO, ALCOIF, ALCOIQ]
   - [ELI, Horn-ALCI, ALCI]
   - [Horn-ALC, Horn-ALCI]
+  - [none, DL-Lite_core, DL-Lite_R, DL-Lite_H_horn, Horn-SHIQ, SHIQ, SHOIQ]
+  - [DL-Lite_core, DL-Lite_horn, DL-Lite_H_horn]
+  - [DL-Lite_horn, Horn-ALCI, Horn-SHIQ]
+  - [DL-Lite_core, DL-Lite_krom, DL-Lite_bool, ALCI, SHIQ]
+  - [ELHI, Horn-SHIQ]
+  - [ALCOIQ, SHOIQ]
+  - [Horn-SHIQ, Horn-SHOIQ, SHOIQ]

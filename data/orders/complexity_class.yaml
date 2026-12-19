@@ -22,10 +22,16 @@ elements:
     aliases: [EXPSPACE]
   - id: 2ExpTime
     aliases: [2EXPTIME, 2EXP]
+  - id: N2ExpTime
+    aliases: [N2EXPTIME, N2EXP]
+  - id: coN2ExpTime
+    aliases: [coN2EXPTIME, coN2EXP]
 inclusions:
   - [AC0, LogSpace, NL, P, NP, PSpace, ExpTime, NExpTime, ExpSpace, 2ExpTime]
   - [P, coNP, PSpace]
   - [ExpTime, coNExpTime, ExpSpace]
+  - [2ExpTime, N2ExpTime]
+  - [2ExpTime, coN2ExpTime]
 separations:
   - [AC0, LogSpace]
   - [LogSpace, PSpace]
@@ -35,6 +41,8 @@ separations:
   - [coNP, coNExpTime]
   - [PSpace, ExpSpace]
   - [ExpTime, 2ExpTime]
+  - [NExpTime, N2ExpTime]
+  - [coNExpTime, coN2ExpTime]
 # Classes for which a membership result alone counts as complete, since lower
 # bounds below them are not meaningful (no hardness results are proven for them).
 tight_upper_bounds: [AC0]
