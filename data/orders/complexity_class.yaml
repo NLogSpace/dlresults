@@ -35,3 +35,6 @@ separations:
   - [coNP, coNExpTime]
   - [PSpace, ExpSpace]
   - [ExpTime, 2ExpTime]
+# Classes for which a membership result alone counts as complete, since lower
+# bounds below them are not meaningful (no hardness results are proven for them).
+tight_upper_bounds: [AC0]

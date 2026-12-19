@@ -54,3 +54,11 @@ def test_complexity_order_reserved_elements_and_separations():
     with pytest.raises(OrderError, match="separation"):
         ComplexityOrder("complexity_class", "C", [Element("P"), Element("NP")], [],
                         separations=[("P", "NP")])
+
+
+def test_complexity_order_tight_upper_bounds():
+    c = ComplexityOrder("complexity_class", "C", [Element("AC0", aliases=["AC^0"]), Element("P")],
+                        [("AC0", "P")], tight_upper_bounds=["AC^0"])
+    assert c.tight_upper_bounds == {"AC0"}
+    with pytest.raises(OrderError, match="tight_upper_bounds"):
+        ComplexityOrder("complexity_class", "C", [Element("P")], [], tight_upper_bounds=["trivial"])

@@ -67,7 +67,13 @@ elements, cycles in the closure.
 separations:            # known strict inclusions A ⊊ B, used in §4.5
   - [P, ExpTime]
   - [PSpace, ExpSpace]
+tight_upper_bounds:     # classes where membership alone counts as complete (§4.4)
+  - AC0
 ```
+
+`tight_upper_bounds` lists classes for which no meaningful lower bounds are
+proven in the literature (typically AC0), so an upper bound in such a class is
+already the final answer. It must not contain `trivial` or `decidable`.
 
 Reserved ids, added automatically if not declared:
 
@@ -222,10 +228,12 @@ For each tuple collect all upper and lower bounds that transfer to it.
   lower bound classes.
 - **Status**:
   - `undecidable`: the undecidable lower bound is present;
-  - `complete`: exactly one best upper bound C, and C is a best lower bound;
+  - `complete`: exactly one best upper bound C, and C is a best lower bound or
+    C is listed in `tight_upper_bounds` (§2.2);
   - `bounds`: some bounds are known, but the tuple isn't complete;
   - `open`: no bounds.
-- **Display**: "C-complete", "undecidable", "trivial", "decidable", otherwise
+- **Display**: "C-complete" ("in C" if complete only because C is a tight
+  upper bound), "undecidable", "trivial", "decidable", otherwise
   all best lower bounds ("C-hard") followed by all best upper bounds
   ("in D"). Incomparable classes (e.g. NP-hard, coNP-hard) all appear.
 

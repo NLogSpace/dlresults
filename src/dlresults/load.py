@@ -87,9 +87,15 @@ def _load_order(path: Path) -> Order:
                 if not isinstance(s, list) or len(s) != 2:
                     raise ValueError(f"separation {s!r} must be a pair [A, B]")
                 seps.append((str(s[0]), str(s[1])))
-            return ComplexityOrder(oid, name, elements, inclusions, desc, seps)
+            tight = raw.get("tight_upper_bounds") or []
+            if not isinstance(tight, list):
+                raise ValueError("'tight_upper_bounds' must be a list of classes")
+            return ComplexityOrder(oid, name, elements, inclusions, desc, seps,
+                                   [str(c) for c in tight])
         if raw.get("separations"):
             raise ValueError("'separations' are only allowed for complexity classes")
+        if raw.get("tight_upper_bounds"):
+            raise ValueError("'tight_upper_bounds' are only allowed for complexity classes")
         return Order(oid, name, elements, inclusions, desc)
     except (ValueError, OrderError) as e:
         raise DataError([f"{path}: {e}"]) from None

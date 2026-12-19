@@ -141,7 +141,8 @@ class Order:
 class ComplexityOrder(Order):
     """The order of complexity classes, with reserved `trivial`/`decidable` and separations."""
 
-    def __init__(self, id, name, elements, inclusions, description=None, separations=()):
+    def __init__(self, id, name, elements, inclusions, description=None, separations=(),
+                 tight_upper_bounds=()):
         ids = {e.id for e in elements}
         elements = list(elements)
         if TRIVIAL not in ids:
@@ -161,6 +162,11 @@ class ComplexityOrder(Order):
         for a, b in self.separations:
             if not self.lt(a, b):
                 raise OrderError(f"{self.id}: separation {a} ⊊ {b} requires {a} ⊑ {b} to be declared")
+        # classes for which a membership result alone counts as complete (no meaningful
+        # lower bounds are proven for them, e.g. AC0)
+        self.tight_upper_bounds = {self.resolve(c) for c in tight_upper_bounds}
+        if self.tight_upper_bounds & {TRIVIAL, DECIDABLE}:
+            raise OrderError(f"{self.id}: tight_upper_bounds cannot contain {TRIVIAL}/{DECIDABLE}")
 
     def sort(self, classes) -> list[str]:
         """Sort classes by the linear extension (easiest first)."""

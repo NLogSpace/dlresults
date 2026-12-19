@@ -119,6 +119,7 @@ class Cell:
     lowers: list[BestBound]
     status: Status
     issues: list[Issue] = field(default_factory=list)
+    tight_upper: bool = False  # complete by a tight upper bound alone (e.g. "in AC0")
 
     @property
     def has_original(self) -> bool:
@@ -147,6 +148,8 @@ class Cell:
         if self.status == "undecidable":
             return [UNDECIDABLE]
         if self.status == "complete":
+            if self.tight_upper:
+                return [self.uppers[0].text]
             return [f"{self.uppers[0].cls}-complete"]
         return [b.text for b in self.lowers + self.uppers]
 
@@ -241,13 +244,15 @@ class Engine:
         uppers, lowers = make("upper", best_up), make("lower", best_low)
         if best_low == [UNDECIDABLE]:
             status: Status = "undecidable"
-        elif len(best_up) == 1 and best_up[0] in best_low and best_up[0] not in (TRIVIAL, DECIDABLE):
+        elif len(best_up) == 1 and best_up[0] not in (TRIVIAL, DECIDABLE) and (
+                best_up[0] in best_low or best_up[0] in classes.tight_upper_bounds):
             status = "complete"
         elif uppers or lowers:
             status = "bounds"
         else:
             status = "open"
-        return Cell(t, uppers, lowers, status)
+        tight = status == "complete" and best_up[0] not in best_low
+        return Cell(t, uppers, lowers, status, tight_upper=tight)
 
     def analyze(self, problem: Problem) -> Analysis:
         classes = self.classes

@@ -43,6 +43,19 @@ def test_antitone_and_none(make_data):
     assert a.cells[("ALC", "UCQ")].status == "open"
 
 
+def test_tight_upper_bound_counts_as_complete(make_data):
+    a = run(make_data, """
+        - params: { L: EL, Q: CQ }
+          claim: in AC0
+        - params: { L: ALC, Q: AQ }
+          claim: in LogSpace
+    """)
+    c = a.cells[("EL", "CQ")]
+    assert c.status == "complete" and c.tight_upper and c.summary == ["in AC0"]
+    assert c.main_class == "AC0"
+    assert a.cells[("ALC", "AQ")].status == "bounds"
+
+
 def test_best_bounds_and_completeness(make_data):
     a = run(make_data, """
         - params: { L: ALCI, Q: UCQ }

@@ -8,7 +8,9 @@
 {% set c = cells[i] %}
 <td data-col="{{ j }}" class="{% if col_empty %}empty {% endif %}cell st-{{ c.status }}{% if c.issues %} has-issue{% endif %}" {% if r.cell_style(c) %}style="{{ r.cell_style(c) }}"{% endif %}>
   <button type="button" class="cell-btn" data-cell="{{ i }}" aria-label="{{ fmt_tuple(c.tuple) }}: {{ c.summary | join(', ') if c.summary else 'open' }}">
-    {% if c.status == "complete" %}
+    {% if c.status == "complete" and c.tight_upper %}
+      <span class="qual">in</span> <span class="cls">{{ c.uppers[0].cls }}</span>
+    {% elif c.status == "complete" %}
       <span class="cls">{{ c.uppers[0].cls }}</span><span class="qual">complete</span>
     {% elif c.status == "undecidable" %}
       <span class="cls">undecidable</span>

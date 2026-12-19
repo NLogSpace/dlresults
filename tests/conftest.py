@@ -11,6 +11,7 @@ inclusions:
   - [P, coNP, PSpace]
 separations:
   - [P, ExpTime]
+tight_upper_bounds: [AC0]
 """
 LOGICS = """
 name: Logics
