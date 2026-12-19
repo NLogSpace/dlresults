@@ -4,15 +4,10 @@
 <header class="page-head">
   <h1>{{ order.name }}</h1>
   {% if order.description %}<p class="lede">{{ order.description | safe }}</p>{% endif %}
-  {% if usage %}
-  <p class="muted">Used as a parameter in:
-    {% for p in usage %}<a href="../problems/{{ p.id }}.html">{{ p.name }}</a>{{ ", " if not loop.last }}{% endfor %}.</p>
-  {% endif %}
 </header>
 
 <figure class="hasse-wrap">
   {{ svg }}
-  <figcaption>Hasse diagram: an edge goes up from <i>a</i> to <i>b</i> when <i>a</i> ⊑ <i>b</i> with nothing in between. Click an element for details.{% if is_classes %} Colours are the ones used in result tables.{% endif %}</figcaption>
 </figure>
 
 {% if is_classes and order.separations %}

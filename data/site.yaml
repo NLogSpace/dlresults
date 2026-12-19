@@ -1,6 +1,2 @@
 title: DL Complexity Results
 tagline: Computational complexity of reasoning problems in description logics, with sources.
-intro: >
-  Pick a problem to see the best known complexity bounds for every combination of
-  logic and query language. Results entered from the literature are propagated to
-  weaker and stronger languages automatically; click any entry to see where it comes from.

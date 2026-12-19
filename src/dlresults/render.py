@@ -159,8 +159,7 @@ class Renderer:
                        problem=p, **self.problem_context(p))
         for o in self.nav_orders():
             self.write(out, f"orders/{o.id}.html", "order.html", "../", order=o,
-                       svg=Markup(hasse_svg(o)), is_classes=(o.id == CLASS_ORDER),
-                       usage=self.order_usage(o))
+                       svg=Markup(hasse_svg(o)), is_classes=(o.id == CLASS_ORDER))
         self.write(out, "references.html", "references.html", "", refs=self.reference_list())
         self.write(out, "about.html", "about.html", "",
                    n_results=sum(len(p.results) for p in self.db.problems), rules=self.db.rules)
@@ -172,9 +171,6 @@ class Renderer:
         for p in sorted(self.db.problems, key=lambda p: p.name.lower()):
             groups.setdefault(p.tags[0] if p.tags else "Other problems", []).append(p)
         return sorted(groups.items(), key=lambda kv: (kv[0] == "Other problems", kv[0].lower()))
-
-    def order_usage(self, order: Order) -> list[Problem]:
-        return [p for p in self.db.problems if any(q.kind is order for q in p.parameters)]
 
     def reference_list(self):
         citing: dict[str, list[Result]] = {k: [] for k in self.db.references}
