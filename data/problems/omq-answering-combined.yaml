@@ -1,6 +1,4 @@
-# Seed data to demonstrate the site. These are well-known results, but the
-# entries and citations should be checked (and theorem numbers added) before
-# publishing.
+# Checked against the literature in December 2026; theorem numbers still to be added.
 id: omq-answering-combined
 name: OMQ answering (combined complexity)
 description: >
@@ -19,8 +17,9 @@ results:
     claim: P-complete
     source: { ref: baader2005 }
   - params: { L: ALC, Q: AQ }
-    claim: ExpTime-complete
+    claim: ExpTime-hard
     source: { ref: schild1991 }
+    note: Already subsumption w.r.t. general TBoxes is ExpTime-hard.
   - params: { L: ALC, Q: CQ }
     claim: in ExpTime
     source: { ref: lutz2008 }
@@ -28,3 +27,4 @@ results:
   - params: { L: ALCI, Q: CQ }
     claim: 2ExpTime-complete
     source: { ref: lutz2008 }
+    note: 2ExpTime-complete for every DL between ALCI and SHIQ.

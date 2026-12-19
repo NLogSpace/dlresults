@@ -1,13 +1,16 @@
 id: tbox-satisfiability
 name: TBox satisfiability
-description: Given an <i>L</i>-TBox, is it satisfiable?
+description: Given an <i>L</i>-TBox (with general concept inclusions), is it satisfiable?
 tags: [Satisfiability]
 parameters:
   - { name: L, kind: logic, direction: monotone }
 results:
   - params: { L: ALC }
-    claim: PSpace-complete
-    source: { ref: schmidtschauss1991 }
+    claim: ExpTime-complete
+    source: { ref: schild1991 }
+    note: >
+      Via the correspondence with PDL. (Without TBoxes, concept satisfiability in ALC is
+      PSpace-complete [Schmidt-Schauß & Smolka 1991].)
   - params: { L: ELI }
     claim: trivial
-    source: { text: "Every ELI-TBox is satisfiable." }
+    source: { text: "Folklore: ELI has no ⊥, so every ELI-TBox has a one-element model." }

@@ -1,24 +1,36 @@
 id: query-by-example
 name: Query-by-example
 description: >
-  Given an <i>L</i>-TBox and positive and negative examples of data, is there a
-  <i>Q</i>-query that returns all positive but none of the negative examples?
+  Given an <i>L</i>-knowledge base (TBox and ABox) and sets of positive and negative
+  example tuples of individuals, is there a <i>Q</i>-query that has all positive and
+  none of the negative examples as certain answers? The query may use any symbols
+  (called QBE<sub>f</sub> in [Gutiérrez-Basulto et al. 2018]).
 tags: [Query by example]
 parameters:
   - { name: L, kind: logic, direction: monotone }
   - { name: Q, kind: query_language, direction: none }
 results:
-  - params: { L: ELI, Q: CQ }
-    claim: undecidable
-    source: { text: "Sabellek, Jung, Basulto" }
   - params: { L: none, Q: CQ }
     claim: coNExpTime-complete
+    source: { ref: tencate2015 }
+    note: The relational database case; cited for the lower bound in [Gutiérrez-Basulto et al. 2018].
+  - params: { L: ELI, Q: CQ }
+    claim: undecidable
+    source: { ref: funk2019, where: "remark after Thm. 13 (proof in the appendix of the long version)" }
   - params: { L: Horn-ALC, Q: CQ }
     claim: coNExpTime-complete
-    source: { text: "Sabellek, Jung, Basulto" }
+    source: { ref: gjs2018, where: "Thm. 12" }
   - params: { L: Horn-ALC, Q: UCQ }
     claim: ExpTime-complete
-    source: { text: "Sabellek, Jung, Basulto" }
+    source: { ref: gjs2018, where: "Thm. 12" }
   - params: { L: Horn-ALCI, Q: UCQ }
     claim: ExpTime-complete
-    source: { text: "Sabellek, Jung, Basulto" }
+    source: { ref: gjs2018, where: "Thm. 10" }
+    note: Unaffected by the 2019 erratum.
+  - params: { L: EL, Q: ELQ }
+    claim: ExpTime-complete
+    source: { ref: funk2019, where: "Thm. 12" }
+    note: Also ExpTime-complete in data complexity.
+  - params: { L: ELI, Q: ELIQ }
+    claim: undecidable
+    source: { ref: funk2019, where: "Thm. 13" }

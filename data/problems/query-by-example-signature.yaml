@@ -1,17 +1,27 @@
 id: query-by-example-signature
 name: Query-by-example with signature
 description: >
-  Given an <i>L</i>-TBox, positive and negative examples of data, and a signature Σ,
-  is there a <i>Q</i>-query using only symbols from Σ that returns all positive but
-  none of the negative examples?
+  Given an <i>L</i>-knowledge base (TBox and ABox), sets of positive and negative
+  example tuples of individuals, and a signature Σ, is there a <i>Q</i>-query using only
+  symbols from Σ that has all positive and none of the negative examples as certain answers?
 tags: [Query by example]
 parameters:
   - { name: L, kind: logic, direction: monotone }
   - { name: Q, kind: query_language, direction: none }
 results:
   - params: { L: EL, Q: ELQ }
-    claim: ExpTime-complete
+    claim: in ExpTime
     source: { text: "Maurice" }
-  - params: { L: ELI, Q: ELIQ }
-    claim: undecidable
-    source: { text: "Learning Description Logic Concepts: When can Positive and Negative Examples be Separated?" }
+    note: >
+      Not verified. [Funk et al. 2019, Thm. 12] proves ExpTime-completeness only without
+      a signature restriction.
+  - params: { L: Horn-ALC, Q: CQ }
+    claim: coNExpTime-complete
+    source: { ref: gjs2018, where: "Thm. 12" }
+  - params: { L: Horn-ALC, Q: UCQ }
+    claim: ExpTime-complete
+    source: { ref: gjs2018, where: "Thm. 12" }
+  - params: { L: Horn-ALCI, Q: UCQ }
+    claim: 2ExpTime-complete
+    source: { ref: gjs2018, where: "Thm. 9" }
+    note: The UCQ part of Thm. 9 is unaffected by the 2019 erratum.

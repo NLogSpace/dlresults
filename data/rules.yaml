@@ -6,3 +6,11 @@
     For fixed <i>O</i> and <i>q</i>, the data problem is the special case of the
     combined problem with that <i>O</i> and <i>q</i>; and if the data problem is hard
     for some fixed <i>O</i> and <i>q</i>, adding them to the ABox is a trivial reduction.
+
+- name: QBE is the special case of QBE with signature where Σ contains all symbols
+  easier: query-by-example
+  harder: query-by-example-signature
+  description: >
+    Symbols that do not occur in the knowledge base are never entailed, so a query may as
+    well avoid them; hence QBE is QBE with signature for Σ = all symbols of the KB
+    (this is how [Gutiérrez-Basulto et al. 2018] define QBE<sub>f</sub>).

@@ -1,6 +1,4 @@
-# Seed data to demonstrate the site. These are well-known results, but the
-# entries and citations should be checked (and theorem numbers added) before
-# publishing.
+# Checked against the literature in December 2026; theorem numbers still to be added.
 id: omq-answering-data
 name: OMQ answering (data complexity)
 description: >
@@ -15,9 +13,12 @@ parameters:
 results:
   - params: { L: none, Q: UCQ }
     claim: in AC0
+    source: { ref: abiteboul1995 }
+    note: Evaluation of first-order queries over databases is in AC0 in data complexity.
   - params: { L: EL, Q: AQ }
     claim: P-hard
-    source: { ref: calvanese2006 }
+    source: { ref: calvanese2006, where: "Thm. 7" }
+    note: Already for TBoxes with A1 ⊓ A2 ⊑ A and ∃P.A1 ⊑ A2.
   - params: { L: Horn-ALCI, Q: CQ }
     claim: in P
     source: { ref: eiter2008 }
